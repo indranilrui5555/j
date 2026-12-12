@@ -3,7 +3,6 @@
 let activeTool = '';
 let selectedFiles = [];
 let sigCanvasInstance = null;
-let previewObjectUrls = [];
 
 (function injectDocuCraftStudioStyles() {
   if (document.getElementById('docucraft-studio-ui-styles')) return;
@@ -431,11 +430,16 @@ function openCustomModal(modalId) {
   } catch (e) {}
 }
 
-function revokePreviewUrls() {
-  previewObjectUrls.forEach(url => {
-    try { URL.revokeObjectURL(url); } catch (e) {}
-  });
-  previewObjectUrls = [];
+function setSafeImageSrc(imgEl, file) {
+  if (!imgEl || !(file instanceof Blob)) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    const result = typeof reader.result === 'string' ? reader.result : '';
+    if (/^data:image\/(png|jpeg|jpg|webp|gif|bmp);base64,/i.test(result)) {
+      imgEl.src = result;
+    }
+  };
+  reader.readAsDataURL(file);
 }
 
 function setElementText(el, value) {
@@ -476,7 +480,6 @@ function launchTool(rawToolKey) {
   }
 
   activeTool = toolKey;
-  revokePreviewUrls();
   selectedFiles = [];
 
   const overlay = document.getElementById('workspaceOverlay');
@@ -508,7 +511,7 @@ function launchTool(rawToolKey) {
     } else if (toolKey === 'excelToPdf') {
       fileInput.accept = '.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     } else if (toolKey === 'pptToPdf') {
-      fileInput.accept = '.ppt,.pptx,application/vnd.powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      fileInput.accept = '.ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation';
     } else if (toolKey === 'htmlToPdf') {
       fileInput.accept = '.html,.htm,text/html';
     } else if (toolKey === 'textToPdf') {
@@ -1010,7 +1013,6 @@ function closeWorkspace() {
   if (overlay) overlay.style.display = 'none';
   document.body.style.overflow = '';
   document.body.classList.remove('modal-open');
-  revokePreviewUrls();
   if (window.location.hash.includes('#tool-')) {
     try {
       history.replaceState(null, '', window.location.pathname);
@@ -1225,7 +1227,7 @@ async function openFileQuickPreview(index) {
   card.className = 'dc-lightbox-card';
 
   const header = document.createElement('div');
-  header.style.cssText = 'width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;';
+  header.style.cssText = 'width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #334155; padding-bottom:8px;';
 
   const titleSpan = document.createElement('span');
   titleSpan.style.cssText = 'font-size:13px; font-weight:700; color:#f8fafc; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:65vw;';
@@ -1243,9 +1245,8 @@ async function openFileQuickPreview(index) {
 
   if (meta.category === 'image') {
     const img = document.createElement('img');
-    const url = URL.createObjectURL(file);
-    img.src = url;
-    img.onload = () => URL.revokeObjectURL(url);
+    img.alt = file.name;
+    setSafeImageSrc(img, file);
     card.appendChild(img);
   } else if (meta.category === 'pdf') {
     const status = document.createElement('p');
@@ -1316,7 +1317,7 @@ function renderFloatingAddedMediaStage(parentWrapper) {
 
   const stage = document.createElement('div');
   stage.className = 'dc-floating-preview-stage';
-  stage.id = 'const safeValue = escapeHtml(rawText)';
+  stage.id = 'dcFloatingPreviewStage';
 
   const topBar = document.createElement('div');
   topBar.className = 'dc-floating-header';
@@ -1353,11 +1354,7 @@ function renderFloatingAddedMediaStage(parentWrapper) {
     mediaBox.className = 'dc-floating-media-box';
 
     if (meta.category === 'image') {
-      const floatUrl = URL.createObjectURL(file);
-      previewObjectUrls.push(floatUrl);
-
       const floatImg = document.createElement('img');
-      floatImg.src = el.textContent = domOrTextValue;
       floatImg.alt = file.name;
       floatImg.onload = function () {
         const specEl = document.getElementById(specId);
@@ -1365,6 +1362,7 @@ function renderFloatingAddedMediaStage(parentWrapper) {
           specEl.textContent = `${this.naturalWidth}×${this.naturalHeight} px • ${formatReadableBytes(file.size)}`;
         }
       };
+      setSafeImageSrc(floatImg, file);
       mediaBox.appendChild(floatImg);
     } else if (meta.category === 'pdf') {
       const pdfCv = document.createElement('canvas');
@@ -1407,7 +1405,6 @@ function renderFileList() {
   const listContainer = document.getElementById('wsFileList');
   if (!listContainer) return;
 
-  revokePreviewUrls();
   listContainer.replaceChildren();
 
   if (selectedFiles.length === 0) {
@@ -1455,18 +1452,13 @@ function renderFileList() {
     thumb.onclick = () => openFileQuickPreview(index);
 
     if (meta.category === 'image') {
-      const objUrl = URL.createObjectURL(file);
-      previewObjectUrls.push(objUrl);
-
       const img = document.createElement('img');
-      img.src = const p = document.createElement('p');
-      p.textContent = labelText;
-      container.appendChild(p);
       img.alt = file.name;
       img.onload = function () {
         const d = document.getElementById(dimSpanId);
         if (d) d.textContent = `• ${this.naturalWidth}×${this.naturalHeight} px`;
       };
+      setSafeImageSrc(img, file);
 
       const zoomSpan = document.createElement('span');
       zoomSpan.className = 'dc-thumb-zoom';
@@ -1642,17 +1634,15 @@ async function loadImageFast(file) {
     } catch (e) {}
   }
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(img);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = String(reader.result || '');
     };
-    img.onerror = (err) => {
-      URL.revokeObjectURL(url);
-      reject(err);
-    };
-    img.src = url;
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
 
@@ -2313,15 +2303,7 @@ async function executeToolAction() {
 
     } else if (activeTool === 'htmlToPdf') {
       setProgress(30, 'Reading HTML file...');
-      const htmlText = await selectedFiles[0].text();
-      const jsPdfLib = await ensureJsPdfLoaded();
-      const { jsPDF } = jsPdfLib || window.jspdf;
-      const pdf = new jsPDF();
-      const parser = new DOMParser();
-      const parsedDoc = parser.parseFromString(htmlText, 'text/html');
-      const plainText = (parsedDoc.body && parsedDoc.body.textContent) ? parsedDoc.body.textContent : '';
-      const splitText = pdf.splitTextToSize(plainText, 180);
-      pdf.text(splitText, 15, 15);
+      
       downloadBlob(pdf.output('blob'), 'Converted_HTML.pdf', 'application/pdf');
       showSuccessPopup('HTML Converted to PDF Successfully!');
 
@@ -2685,6 +2667,38 @@ function buildResumeDomElement({ name, email, phone, address, summary, skills })
   return resumeDiv;
 }
 
+function buildEscapedResumeWordHtml({ name, email, phone, address, summary, skills }) {
+  const contactParts = [];
+  if (email) contactParts.push(`<strong>Email:</strong> ${escapeHtml(email)}`);
+  if (phone) contactParts.push(`<strong>Phone:</strong> ${escapeHtml(phone)}`);
+
+  const innerResumeHtml = `
+    <div style="width:186mm; padding:8mm; font-family:'Segoe UI', Arial, sans-serif; color:#1e293b; background:#ffffff; box-sizing:border-box;">
+      <div style="border-bottom: 2px solid #1d4ed8; padding-bottom: 12px; margin-bottom: 18px;">
+        <h1 style="margin: 0 0 6px 0; font-size: 24pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px;">${escapeHtml(name)}</h1>
+        <div style="font-size: 10.5pt; color: #475569;">${contactParts.join(' &nbsp;|&nbsp; ') || 'Professional Curriculum Vitae'}</div>
+        ${address ? `<div style="font-size: 10pt; color: #475569; margin-top: 4px;"><strong>Address:</strong> ${escapeHtml(address)}</div>` : ''}
+      </div>
+      ${summary ? `
+      <div style="margin-bottom: 18px;">
+        <h2 style="margin: 0 0 8px 0; font-size: 12.5pt; color: #1d4ed8; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Professional Summary &amp; Experience</h2>
+        <p style="margin: 0; font-size: 10.5pt; line-height: 1.6; white-space: pre-wrap; color: #334155;">${escapeHtml(summary)}</p>
+      </div>` : ''}
+      ${skills ? `
+      <div style="margin-bottom: 18px;">
+        <h2 style="margin: 0 0 8px 0; font-size: 12.5pt; color: #1d4ed8; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Education &amp; Skills</h2>
+        <p style="margin: 0; font-size: 10.5pt; line-height: 1.6; white-space: pre-wrap; color: #334155;">${escapeHtml(skills)}</p>
+      </div>` : ''}
+    </div>
+  `;
+
+  return `<!DOCTYPE html>
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset="utf-8"><title>${escapeHtml(name)} - Resume</title>
+<style>@page { size: A4; margin: 20mm; } body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background-color: #ffffff; }</style>
+</head><body style="background-color: #ffffff;">${innerResumeHtml}</body></html>`;
+}
+
 async function generateResumeDownload(e) {
   const evt = e || window.event;
   const btn = evt && evt.target ? evt.target.closest('button') : null;
@@ -2756,13 +2770,7 @@ async function generateResumeA4(format, e) {
   const safeFileName = fields.name.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Professional_Resume';
 
   if (format === 'word') {
-    const resumeDom = buildResumeDomElement(fields);
-    const serializedBody = new XMLSerializer().serializeToString(resumeDom);
-    const wordDocHtml = `<!DOCTYPE html>
-<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-<head><meta charset="utf-8"><title>${escapeHtml(fields.name)} - Resume</title>
-<style>@page { size: A4; margin: 20mm; } body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background-color: #ffffff; }</style>
-</head><body style="background-color: #ffffff;">${serializedBody}</body></html>`;
+    const wordDocHtml = buildEscapedResumeWordHtml(fields);
     const blob = new Blob(['\ufeff', wordDocHtml], { type: 'application/msword;charset=utf-8' });
     downloadBlob(blob, `${safeFileName}_Resume_A4.doc`, 'application/msword');
     showSuccessPopup('A4 Word Resume (.doc) Downloaded Successfully!');
