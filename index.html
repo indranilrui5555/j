@@ -334,6 +334,31 @@
       margin-top: 16px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 14px; color: #166534; line-height: 1.6; display: none;
     }
 
+    /* Online HTML/CSS/JS Compiler Styles */
+    .compiler-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 768px) {
+      .compiler-grid { grid-template-columns: 1fr; }
+    }
+    .code-editor-area {
+      font-family: 'Courier New', Courier, monospace !important;
+      background: #0f172a !important;
+      color: #38bdf8 !important;
+      border: 1px solid #334155 !important;
+      font-size: 12.5px !important;
+      line-height: 1.5;
+    }
+    .preview-iframe-box {
+      width: 100%;
+      height: 360px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
     .workspace-overlay {
       position: fixed !important; inset: 0 !important; background: rgba(15, 23, 42, 0.85) !important;
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 99999 !important;
@@ -433,7 +458,7 @@
  <!-- Hero Section -->
   <section class="hero">
     <h1>Next-Gen Document & Productivity Toolbox for Everyday Tasks</h1>
-    <p>Advanced Photo KB Resizer, Unlimited Notepad, Docx to PDF, Calculators & Daily Utilities.</p>
+    <p>Advanced Photo KB Resizer, Unlimited Notepad, HTML/CSS/JS Compiler, Calculators & Daily Utilities.</p>
   </section>
 
 <!-- Search & Filter Section -->
@@ -444,7 +469,7 @@
     <!-- Search Bar Inner Box -->
     <div class="search-box-inner">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="toolSearchInput" class="search-input" placeholder="Search any tool (e.g. Merge PDF, KB Resizer, Notepad)...">
+        <input type="text" id="toolSearchInput" class="search-input" placeholder="Search any tool (e.g. Merge PDF, KB Resizer, HTML Compiler)...">
         
         <div class="voice-assistant-container">
             <button type="button" id="voiceSearchBtn" class="voice-btn" onclick="startVoice()" title="Search by voice">
@@ -464,29 +489,22 @@
 </section>
 </div>
 <style> 
-/* Container alignment */
 .search-box-inner {
   display: flex;
   align-items: center;
   position: relative;
   width: 100%;
 }
-
-/* Ensure text does not overlap with the microphone icon */
 .search-input {
   flex: 1;
   padding-right: 45px; 
 }
-
-/* Voice button container positioning */
 .voice-assistant-container {
   display: flex;
   align-items: center;
   position: absolute;
   right: 12px;
 }
-
-/* Voice button design */
 .voice-btn {
   background: transparent;
   border: none;
@@ -500,13 +518,10 @@
   justify-content: center;
   transition: all 0.2s ease;
 }
-
 .voice-btn:hover {
   background-color: rgba(59, 130, 246, 0.1);
   transform: scale(1.1);
 }
-
-/* Floating Voice Status Tooltip - avoids layout shift by floating above the button */
 #voice-status.voice-tooltip {
   position: absolute;
   bottom: calc(100% + 8px);
@@ -522,12 +537,11 @@
   z-index: 100;
   display: none;
 }
-
-/* Display tooltip only when text/message is active */
 #voice-status.voice-tooltip:not(:empty) {
   display: block;
 }
 </style>
+
   <!-- Retention & Quick Access Bar -->
   <div class="retention-bar">
     <div class="streak-pill" id="userStreakBadge">
@@ -542,8 +556,8 @@
     <div class="quick-pin-pill" onclick="openNotepadModal()">
       <i class="fa-solid fa-note-sticky text-sky-500"></i> Notepad
     </div>
-    <div class="quick-pin-pill" onclick="launchTool('compress')">
-      <i class="fa-solid fa-file-zipper text-emerald-600"></i> Compress PDF
+    <div class="quick-pin-pill" onclick="openCodeCompilerModal()">
+      <i class="fa-solid fa-code text-purple-600"></i> HTML/CSS/JS Compiler
     </div>
   </div>
 
@@ -572,11 +586,11 @@
         <span>Reduce file size</span>
       </div>
     </div>
-    <div class="popular-card" onclick="openResumeMakerModal();">
-      <div class="popular-icon" style="background:#dbeafe; color:#1d4ed8;"><i class="fa-solid fa-file-lines"></i></div>
+    <div class="popular-card" onclick="openCodeCompilerModal();">
+      <div class="popular-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-code"></i></div>
       <div class="popular-info">
-        <h4>Resume Maker</h4>
-        <span>Create CV instantly</span>
+        <h4>HTML/CSS/JS Compiler</h4>
+        <span>Learn & run code online</span>
       </div>
     </div>
   </div>
@@ -599,62 +613,21 @@
   <!-- Main Tools Grid -->
   <main class="main-grid-container">
     <div class="tools-grid" id="toolsGrid">
-      <!-- ================= SIZE-WISE PRESETS (KB / MB / CM / PX) ================= -->
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('kbResizer', 20, 'KB')">
-    <div class="tool-icon" style="background:#dbeafe; color:#2563eb;"><i class="fa-solid fa-image"></i></div>
-    <h3>20 KB – 50 KB Photo Resizer <span class="badge-size">20-50 KB</span></h3>
-    <p>Exact photo compression for SSC, WBCS, PSC, Railway, and Police recruitment forms (3.5×4.5 cm).</p>
-    <span class="tool-meta">Resize to 20–50 KB &rarr;</span>
-  </div>
 
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('kbResizer', 15, 'KB')">
-    <div class="tool-icon" style="background:#fce7f3; color:#db2777;"><i class="fa-solid fa-signature"></i></div>
-    <h3>10 KB – 20 KB Signature Resizer <span class="badge-size">10-20 KB</span></h3>
-    <p>Compress scanned signatures and left thumb impressions to exact 10 KB – 20 KB limits.</p>
-    <span class="tool-meta">Resize Signature &rarr;</span>
-  </div>
-
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('kbResizer', 100, 'KB')">
-    <div class="tool-icon" style="background:#e0e7ff; color:#4338ca;"><i class="fa-solid fa-user-check"></i></div>
-    <h3>50 KB – 100 KB Photo & Declaration <span class="badge-size">50-100 KB</span></h3>
-    <p>Ideal preset for UPSC, IBPS, SBI handwritten declarations, NEET, and JEE portal uploads.</p>
-    <span class="tool-meta">Resize to 100 KB &rarr;</span>
-  </div>
-
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('compress', 100, 'KB')">
-    <div class="tool-icon" style="background:#fee2e2; color:#dc2626;"><i class="fa-solid fa-file-pdf"></i></div>
-    <h3>Under 100 KB / 200 KB PDF <span class="badge-size">100-200 KB</span></h3>
-    <p>Shrink marksheets, caste certificates, and scholarship documents under 100 KB or 200 KB.</p>
-    <span class="tool-meta">Compress PDF &rarr;</span>
-  </div>
-
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('compress', 500, 'KB')">
-    <div class="tool-icon" style="background:#ecfdf5; color:#059669;"><i class="fa-solid fa-file-zipper"></i></div>
-    <h3>Under 500 KB / 1 MB PDF <span class="badge-size">500 KB - 1 MB</span></h3>
-    <p>Optimize multi-page Aadhaar, land records, and bank PDFs to fit 500 KB, 1 MB, or 2 MB portals.</p>
-    <span class="tool-meta">Compress PDF &rarr;</span>
-  </div>
-
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('examResizer', 213, 'PX')">
-    <div class="tool-icon" style="background:#fef3c7; color:#d97706;"><i class="fa-solid fa-id-card"></i></div>
-    <h3>PAN Card Photo & Sign Size <span class="badge-size">213×213 PX</span></h3>
-    <p>Resize photo (213×213 px, 300 DPI, under 30 KB) and signature (400×200 px) for NSDL & UTI PAN.</p>
-    <span class="tool-meta">Open PAN Preset &rarr;</span>
-  </div>
-
-  <div class="tool-card" data-cat="sizewise" onclick="openSizePreset('passportGrid', 600, 'PX')">
-    <div class="tool-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-passport"></i></div>
-    <h3>Passport & Visa Photo (3.5×4.5 cm) <span class="badge-size">A4 / 600×600</span></h3>
-    <p>Create 2×2 inch (600×600 px) visa photos or printable A4 sheets with 6, 8, or 12 copies.</p>
-    <span class="tool-meta">Open Passport Studio &rarr;</span>
-  </div>
-
-      <!-- Scientific Calculator Card Added -->
+      <!-- Scientific Calculator Card -->
       <div class="tool-card" data-cat="finance" onclick="openScientificCalcModal()">
         <div class="tool-icon" style="background:#e0f2fe; color:#0284c7;"><i class="fa-solid fa-calculator"></i></div>
         <h3>DocuCraft AI Scientific Calculator <span class="badge-new">NEW</span></h3>
         <p>Advanced scientific calculator with Trigonometry, Calculus, Algebra, and Math Solver features.</p>
         <span class="tool-meta">Open Calculator &rarr;</span>
+      </div>
+
+      <!-- HTML, CSS & JavaScript Online Compiler Card (For Learning & Practice) -->
+      <div class="tool-card" data-cat="generator" onclick="openCodeCompilerModal()">
+        <div class="tool-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-code"></i></div>
+        <h3>HTML, CSS & JavaScript Online Compiler <span class="badge-new">NEW</span></h3>
+        <p>Write, run, and learn HTML, CSS, and JavaScript online with instant live preview and console logs.</p>
+        <span class="tool-meta">Start Coding &rarr;</span>
       </div>
 
       <div class="tool-card" data-cat="utility" onclick="openDocTranslatorModal()">
@@ -1123,6 +1096,58 @@
     </div>
   </main>
 
+  <!-- HTML, CSS & JavaScript Online Compiler / Live Runner Modal -->
+  <div class="calc-modal" id="codeCompilerModal" onclick="if(event.target === this) closeCodeCompilerModal()">
+    <div class="calc-box" style="max-width: 920px; width: 95%;">
+      <button class="calc-close" onclick="closeCodeCompilerModal()">&times;</button>
+      <h3><i class="fa-solid fa-code" style="color: #7e22ce;"></i> HTML, CSS & JavaScript Online Compiler</h3>
+      
+      <!-- Practice Templates for Learners -->
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+        <span style="font-size:12px; font-weight:700; color:#475569; align-self:center;">Practice Examples:</span>
+        <button type="button" onclick="loadCompilerExample('hello')" style="padding:4px 10px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc;">Basic Button</button>
+        <button type="button" onclick="loadCompilerExample('counter')" style="padding:4px 10px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc;">JS Counter App</button>
+        <button type="button" onclick="loadCompilerExample('form')" style="padding:4px 10px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc;">Login Form</button>
+      </div>
+
+      <div class="compiler-grid">
+        <div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <label>HTML:</label>
+            <textarea id="compilerHtml" class="code-editor-area" rows="4"><div class="card">
+  <h2>Hello DocuCraft AI!</h2>
+  <p>Edit HTML, CSS, or JS and click Run Code.</p>
+  <button onclick="greet()">Click Me</button>
+</div></textarea>
+          </div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <label>CSS:</label>
+            <textarea id="compilerCss" class="code-editor-area" rows="4">body { font-family: sans-serif; padding: 20px; background: #f8fafc; }
+.card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+button { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }</textarea>
+          </div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <label>JavaScript:</label>
+            <textarea id="compilerJs" class="code-editor-area" rows="3">function greet() {
+  console.log("Button clicked at " + new Date().toLocaleTimeString());
+  alert("Great job! Your JavaScript works.");
+}</textarea>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="calc-btn" onclick="runCompilerCode()" style="background:#7e22ce; margin-top:0;"><i class="fa-solid fa-play"></i> Run Code</button>
+            <button class="calc-btn" onclick="downloadCompilerHtml()" style="background:#0f172a; margin-top:0;"><i class="fa-solid fa-download"></i> Download .html</button>
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:13px; font-weight:600; color:#334155; margin-bottom:6px;">Live Output Preview:</label>
+          <iframe id="compilerPreviewFrame" class="preview-iframe-box" sandbox="allow-scripts allow-modals"></iframe>
+          <label style="display:block; font-size:12px; font-weight:600; color:#334155; margin:8px 0 4px;">Console Output:</label>
+          <pre id="compilerConsoleBox" style="background:#0f172a; color:#10b981; padding:8px 10px; border-radius:8px; font-size:12px; min-height:48px; max-height:80px; overflow-y:auto; margin:0;">Ready.</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Love India Modal with Star Rating & QR Code Support (`qr.jpg`) -->
   <div class="calc-modal" id="donateModal" onclick="if(event.target === this) closeDonateModal()">
     <div class="calc-box" style="max-width: 420px; text-align: center;">
@@ -1133,7 +1158,6 @@
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 14px;">
         <p style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 12px;">Scan QR Code to Support via UPI:</p>
         
-        <!-- Corrected QR Code Image Source (`qr.jpg`) with Fixed Centering Container -->
         <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; display: inline-block; margin: 0 auto; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
           <img src="qr.jpg" alt="UPI QR Code" style="width: 180px; height: 180px; object-fit: contain; border-radius: 6px; display: block;">
         </div>
@@ -1164,7 +1188,6 @@
       <h3><i class="fa-solid fa-calculator" style="color: #0284c7;"></i> DocuCraft AI Scientific Calculator</h3>
       
       <div class="calc-app-box">
-        <!-- Horizontal Scrollable Tabs on Mobile & Apple devices -->
         <div class="calc-mode-tabs">
           <button class="calc-tab-btn active" onclick="switchSciTab('sciBasic', event)">Basic</button>
           <button class="calc-tab-btn" onclick="switchSciTab('sciTrig', event)">Trigonometry</button>
@@ -1377,7 +1400,7 @@
     </div>
   </div>
 
-  <!-- DocuCraft AI Translator Modal (Clean & Polished UI) -->
+  <!-- DocuCraft AI Translator Modal -->
   <div class="calc-modal" id="docTranslatorModal" onclick="if(event.target === this) closeDocTranslatorModal()">
     <div class="calc-box" style="max-width: 650px;">
       <button class="calc-close" onclick="closeDocTranslatorModal()">&times;</button>
@@ -1507,7 +1530,8 @@
       </div>
     </div>
   </div>
-  <!-- Prescription Maker Modal Added -->
+
+  <!-- Prescription Maker Modal -->
   <div class="calc-modal" id="prescriptionMakerModal" onclick="if(event.target === this) closePrescriptionMakerModal()">
     <div class="calc-box" style="max-width: 600px;">
       <button class="calc-close" onclick="closePrescriptionMakerModal()">&times;</button>
@@ -1708,16 +1732,13 @@
     </div>
   </div>
 
-  <!-- 1-Minute Typing Speed Test Modal Updated to 100 Progressive Levels & Auto-Finish Certificate Display -->
   <div class="calc-modal" id="typingModal" onclick="if(event.target === this) closeTypingModal()">
     <div class="calc-box" style="max-width: 550px;">
       <button class="calc-close" onclick="closeTypingModal()">&times;</button>
       <h3><i class="fa-solid fa-keyboard" style="color: #1d4ed8;"></i> 1-Minute Typing Speed Test (100 Levels)</h3>
       <div class="calc-group" style="margin-bottom:8px;">
         <label>Select Practice Level (1 to 100):</label>
-        <select id="typingLevelSelect" onchange="changeTypingLevel()">
-          <!-- Dynamically populated 100 levels -->
-        </select>
+        <select id="typingLevelSelect" onchange="changeTypingLevel()"></select>
       </div>
       <div id="typingSnippet" style="background:#0f172a; border:2px solid #3b82f6; border-radius:10px; padding:16px; font-size:14.5px; color:#ffffff; font-weight:600; line-height:1.7; user-select:none; margin-bottom:14px; letter-spacing:0.3px;">
         Loading progressive typing level...
@@ -2422,12 +2443,11 @@
     </div>
   </div>
 
- <!-- Footer Section -->
  <!-- SEO & AdSense Content-Rich Guide Section -->
   <section class="tool-guide-section" style="max-width: 1100px; margin: 40px auto; padding: 28px; background: #1e293b; color: #cbd5e1; border-radius: 16px; border: 1px solid #334155; box-shadow: 0 4px 16px rgba(0,0,0,0.25); line-height: 1.8;">
     <h2 style="font-size: 1.55rem; font-weight: 800; color: #f8fafc; margin-bottom: 12px;">Complete Guide to DocuCraft AI Online Document &amp; Productivity Utilities</h2>
     <p style="margin-bottom: 16px; color: #cbd5e1;">
-      <strong style="color: #ffffff;">DocuCraft AI</strong> is an all-in-one, browser-based productivity studio built for students, job applicants, office professionals, and everyday digital tasks. Unlike traditional online tools that upload sensitive files to external servers, DocuCraft AI processes every document and image locally inside your web browser's memory—ensuring 100% data privacy, zero waiting queues, and instant downloads.
+      <strong style="color: #ffffff;">DocuCraft AI</strong> is an all-in-one, browser-based productivity studio built for students, job applicants, office professionals, and everyday digital tasks. Unlike traditional online tools that upload sensitive files to external servers, DocuCraft AI processes every document and image locally inside your web browser's memory—ensuring data privacy, zero waiting queues, and instant downloads.
     </p>
 
     <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-top: 20px; margin-bottom: 8px;">1. Exam Photo &amp; Signature KB Resizer for Online Applications</h3>
@@ -2435,14 +2455,14 @@
       Government and competitive examination portals such as SSC, UPSC, IBPS, RRB, and NEET enforce strict image dimension and file size limits—usually 20 KB to 50 KB for photographs and 10 KB to 20 KB for signatures. Our <strong style="color: #ffffff;">Photo &amp; Sign KB / MB Resizer</strong> and <strong style="color: #ffffff;">Exam Photo Resizer</strong> compress JPEG and PNG files to exact target sizes without blurring facial clarity. You can also generate printable A4 passport photo sheets or draw transparent PNG signatures directly on your screen.
     </p>
 
-    <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-top: 20px; margin-bottom: 8px;">2. Fast Client-Side PDF Management &amp; Conversion Tools</h3>
+    <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-top: 20px; margin-bottom: 8px;">2. Fast Client-Side PDF Management &amp; Online Code Compiler</h3>
     <p style="margin-bottom: 16px; color: #cbd5e1;">
-      Organize multi-page certificates, invoices, and study notes effortlessly. Use <strong style="color: #ffffff;">Merge PDF</strong> to combine documents, <strong style="color: #ffffff;">Split PDF</strong> to extract specific pages, <strong style="color: #ffffff;">Compress PDF</strong> to reduce attachment size, or convert JPG, PNG, and plain text files directly into clean PDFs across Android, iOS, and desktop browsers.
+      Organize multi-page certificates, invoices, and study notes effortlessly using <strong style="color: #ffffff;">Merge PDF</strong>, <strong style="color: #ffffff;">Split PDF</strong>, and <strong style="color: #ffffff;">Compress PDF</strong>. Students and beginners can also practice web development using our built-in <strong style="color: #ffffff;">HTML, CSS &amp; JavaScript Online Compiler</strong> with live preview.
     </p>
 
     <h3 style="font-size: 1.25rem; font-weight: 700; color: #f8fafc; margin-top: 20px; margin-bottom: 8px;">3. Financial, Academic &amp; Everyday Calculators</h3>
     <p style="margin-bottom: 16px; color: #cbd5e1;">
-      Alongside document utilities, DocuCraft AI offers over 25 practical calculators including <strong style="color: #ffffff;">Loan EMI &amp; Prepayment Saver</strong>, <strong style="color: #ffffff;">GST Calculator</strong>, <strong style="color: #ffffff;">SIP &amp; PPF Maturity Calculators</strong>, <strong style="color: #ffffff;">Exam Age Eligibility Checker</strong>, <strong style="color: #ffffff;">Land Area (Bigha-Katha) Converter</strong>, and an <strong style="color: #ffffff;">Unlimited Text Notepad</strong> with offline support.
+      Alongside document utilities, DocuCraft AI offers over 25 practical calculators including <strong style="color: #ffffff;">DocuCraft AI Scientific Calculator</strong>, <strong style="color: #ffffff;">Loan EMI &amp; Prepayment Saver</strong>, <strong style="color: #ffffff;">GST Calculator</strong>, <strong style="color: #ffffff;">SIP &amp; PPF Maturity Calculators</strong>, <strong style="color: #ffffff;">Exam Age Eligibility Checker</strong>, <strong style="color: #ffffff;">Land Area (Bigha-Katha) Converter</strong>, and an <strong style="color: #ffffff;">Unlimited Text Notepad</strong> with offline support.
     </p>
 
     <hr style="border: 0; border-top: 1px solid #334155; margin: 24px 0;">
@@ -2461,7 +2481,7 @@
 
     <details style="margin-bottom: 10px; padding: 12px 16px; background: #0f172a; border-radius: 10px; border: 1px solid #334155; cursor: pointer;">
       <summary style="font-weight: 700; color: #f8fafc;">Can I use DocuCraft AI offline without internet?</summary>
-      <p style="margin-top: 8px; color: #94a3b8;">Yes. DocuCraft AI works as a Progressive Web App (PWA). Once loaded or installed, core PDF tools, calculators, and the notepad continue working smoothly offline.</p>
+      <p style="margin-top: 8px; color: #94a3b8;">Yes. DocuCraft AI works as a Progressive Web App (PWA). Once loaded or installed, core PDF tools, calculators, the HTML/CSS/JS compiler, and the notepad continue working smoothly offline.</p>
     </details>
   </section>
   <footer>
@@ -2499,103 +2519,7 @@
   <script src="js/tools.js?v=7.0"></script>
   <script src="js/main.js"></script>
 
-  <!-- Master JavaScript Application Logic with Apple Safari & Mobile Touch Adaptations -->
-  <script>
-// --- Page Scroll Lock Helpers ---
-function lockPageScroll() {
-  document.body.style.overflow = 'hidden';
-}
-
-function unlockPageScroll() {
-  document.body.style.overflow = '';
-}
-
-// --- Voice Command Execution Logic ---
-function executeVoiceCommand(transcript) {
-  if (!transcript) return;
-  const query = transcript.toLowerCase().trim();
-
-  // 1. Direct tool click mappings based on spoken input
-  if (query.includes("merge pdf")) {
-    document.querySelector('[data-tool="merge-pdf"]')?.click();
-  } else if (query.includes("compress pdf")) {
-    document.querySelector('[data-tool="compress-pdf"]')?.click();
-  } else if (query.includes("scientific calculator") || query.includes("calculator")) {
-    document.querySelector('[data-tool="calculator"]')?.click();
-  } else if (query.includes("barcode")) {
-    document.querySelector('[onclick*="openBarcodeModal"]')?.click();
-  } else if (query.includes("color picker") || query.includes("hex")) {
-    document.querySelector('[onclick*="openColorPickerModal"]')?.click();
-  } else if (query.includes("ppf calculator") || query.includes("ppf")) {
-    document.querySelector('[onclick*="openPpfModal"]')?.click();
-  } else if (query.includes("salary")) {
-    document.querySelector('[onclick*="openSalaryModal"]')?.click();
-  } else {
-    // 2. Fallback: Type voice input into the search bar and filter automatically
-    const searchInput = document.getElementById("toolSearchInput");
-    if (searchInput) {
-      searchInput.value = transcript;
-      if (typeof filterToolsBySearch === "function") {
-        filterToolsBySearch();
-      }
-    }
-  }
-}
-
-// --- Voice Recognition Setup ---
-function startVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  
-  if (!SpeechRecognition) {
-    alert("Speech recognition is not supported in this browser. Please use Chrome or Edge.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'en-US'; // Or 'bn-IN' / 'en-IN' as per preference
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  const statusEl = document.getElementById("voice-status");
-
-  // Recognition started
-  recognition.onstart = function() {
-    if (statusEl) {
-      statusEl.innerText = "Listening...";
-    }
-  };
-
-  // Recognition error
-  recognition.onerror = function(event) {
-    if (statusEl) {
-      statusEl.innerText = "Could not hear, try again";
-      setTimeout(() => { statusEl.innerText = ""; }, 3000);
-    }
-  };
-
-  // Recognition finished / stopped
-  recognition.onend = function() {
-    // Automatically clear status tooltip after a short delay
-    setTimeout(() => {
-      if (statusEl) statusEl.innerText = "";
-    }, 2500);
-  };
-
-  // Result received
-  recognition.onresult = function(event) {
-    const transcript = event.results[0][0].transcript;
-    
-    if (statusEl) {
-      statusEl.innerText = `"${transcript}"`;
-    }
-
-    // Trigger tool click or filter automatically
-    executeVoiceCommand(transcript);
-  };
-
-  recognition.start();
-}
-</script>
+  <!-- Master JavaScript Application Logic -->
   <script>
     function lockPageScroll() {
       document.body.style.overflow = 'hidden';
@@ -2631,6 +2555,65 @@ function startVoice() {
     }
 
     /* =========================================================
+       HTML, CSS & JavaScript Online Compiler Logic
+       ========================================================= */
+    function openCodeCompilerModal() {
+      showModal('codeCompilerModal');
+      runCompilerCode();
+    }
+
+    function closeCodeCompilerModal() {
+      hideModal('codeCompilerModal');
+    }
+
+    function loadCompilerExample(type) {
+      const h = document.getElementById('compilerHtml');
+      const c = document.getElementById('compilerCss');
+      const j = document.getElementById('compilerJs');
+      if (type === 'counter') {
+        h.value = `<div class="box">\n  <h2>Count: <span id="num">0</span></h2>\n  <button onclick="change(1)">+ Increase</button>\n  <button onclick="change(-1)">- Decrease</button>\n</div>`;
+        c.value = `body{font-family:sans-serif;text-align:center;padding:30px}\n.box{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.1)}\nbutton{padding:8px 14px;margin:4px;border:none;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}`;
+        j.value = `let count = 0;\nfunction change(val) {\n  count += val;\n  document.getElementById('num').innerText = count;\n  console.log("Current count:", count);\n}`;
+      } else if (type === 'form') {
+        h.value = `<form onsubmit="checkForm(event)">\n  <h3>Student Login</h3>\n  <input id="user" placeholder="Enter Name" required>\n  <button type="submit">Submit</button>\n</form>`;
+        c.value = `body{font-family:sans-serif;padding:25px;background:#f1f5f9}\nform{background:#fff;padding:20px;border-radius:10px;max-width:260px}\ninput,button{width:100%;padding:8px;margin-top:8px;box-sizing:border-box}\nbutton{background:#16a34a;color:#fff;border:none;border-radius:6px}`;
+        j.value = `function checkForm(e) {\n  e.preventDefault();\n  const name = document.getElementById('user').value;\n  console.log("Submitted by:", name);\n  alert("Welcome, " + name + "!");\n}`;
+      } else {
+        h.value = `<div class="card">\n  <h2>Hello DocuCraft AI!</h2>\n  <p>Edit HTML, CSS, or JS and click Run Code.</p>\n  <button onclick="greet()">Click Me</button>\n</div>`;
+        c.value = `body { font-family: sans-serif; padding: 20px; background: #f8fafc; }\n.card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }\nbutton { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }`;
+        j.value = `function greet() {\n  console.log("Button clicked at " + new Date().toLocaleTimeString());\n  alert("Great job! Your JavaScript works.");\n}`;
+      }
+      runCompilerCode();
+    }
+
+    function runCompilerCode() {
+      const html = document.getElementById('compilerHtml').value;
+      const css = `<style>${document.getElementById('compilerCss').value}</style>`;
+      const hook = `<script>
+        const _post = (t, a) => parent.postMessage({ source: 'dc-compiler', type: t, msg: a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ') }, '*');
+        console.log = (...a) => _post('LOG', a);
+        console.error = (...a) => _post('ERR', a);
+        window.onerror = (m) => _post('ERR', [m]);
+      <\/script>`;
+      const js = `<script>${document.getElementById('compilerJs').value}<\/script>`;
+      document.getElementById('compilerConsoleBox').textContent = '';
+      document.getElementById('compilerPreviewFrame').srcdoc = hook + html + css + js;
+    }
+
+    function downloadCompilerHtml() {
+      const fullHtml = `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<style>\n${document.getElementById('compilerCss').value}\n</style>\n</head>\n<body>\n${document.getElementById('compilerHtml').value}\n<script>\n${document.getElementById('compilerJs').value}\n<\/script>\n</body>\n</html>`;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      triggerDownload(URL.createObjectURL(blob), 'DocuCraft_Project.html');
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.source === 'dc-compiler') {
+        const box = document.getElementById('compilerConsoleBox');
+        if (box) box.textContent += `[${e.data.type}] ${e.data.msg}\n`;
+      }
+    });
+
+    /* =========================================================
        Automatic Welcome Voice - Speaks ONLY ONCE per visit/session
        ========================================================= */
     function announceDateAndTime() {
@@ -2663,7 +2646,7 @@ function startVoice() {
     }
 
     /* =========================================================
-       NEW: Daily Return Streak & Retention Counter Logic
+       Daily Return Streak & Retention Counter Logic
        ========================================================= */
     function checkUserVisitStreak() {
       try {
@@ -2881,14 +2864,13 @@ function startVoice() {
     }
 
     /* =========================================================
-       DocuCraft AI Translator Script (Fixed Array Syntax & Robust Single/Multi-Word Handling)
+       DocuCraft AI Translator Script
        ========================================================= */
     function openDocTranslatorModal() { showModal('docTranslatorModal'); }
     function closeDocTranslatorModal() { hideModal('docTranslatorModal'); }
 
     const languages = [
       ["auto","Detect Language"],
-      /* India */
       ["bn", "Bengali (বাংলা)"],
       ["hi", "Hindi (हिन्दी)"],
       ["en", "English"],
@@ -2913,8 +2895,6 @@ function startVoice() {
       ["sat", "Santali (संताली)"],
       ["doi", "Dogri (डोगरी)"],
       ["brx", "Bodo (बड़ो)"],
-
-      /* Europe */
       ["fr", "French (Français)"],
       ["de", "German (Deutsch)"],
       ["es", "Spanish (Español)"],
@@ -2933,15 +2913,11 @@ function startVoice() {
       ["sk", "Slovak (Slovenčina)"],
       ["ro", "Romanian (Română)"],
       ["hu", "Hungarian (Magyar)"],
-
-      /* Middle East */
       ["ar", "Arabic (العربية)"],
       ["fa", "Persian (فارسی)"],
       ["he", "Hebrew (עברית)"],
       ["tr", "Turkish (Türkçe)"],
       ["ku", "Kurdish (Kurdî / كوردی)"],
-
-      /* Asia & Pacific */
       ["zh-CN", "Chinese Simplified (简体中文)"],
       ["zh-TW", "Chinese Traditional (繁體中文)"],
       ["ja", "Japanese (日本語)"],
@@ -2952,8 +2928,6 @@ function startVoice() {
       ["ms", "Malay (Bahasa Melayu)"],
       ["tl", "Filipino (Tagalog)"],
       ["my", "Myanmar / Burmese (မြန်မာစာ)"],
-
-      /* Africa & Other */
       ["sw", "Swahili (Kiswahili)"],
       ["af", "Afrikaans"],
       ["am", "Amharic (አማርኛ)"],
@@ -3173,7 +3147,7 @@ function startVoice() {
       triggerDownload(URL.createObjectURL(blob), 'DocuCraft_Notepad_Document.txt');
     }
 
-    // Resume Maker Logic Added
+    // Resume Maker Logic
     function openResumeMakerModal() { showModal('resumeMakerModal'); }
     function closeResumeMakerModal() { hideModal('resumeMakerModal'); }
     function generateResumeDownload() {
@@ -3189,7 +3163,7 @@ function startVoice() {
       alert("Resume successfully generated and downloaded!");
     }
 
-    // Prescription Maker Logic Added
+    // Prescription Maker Logic
     function openPrescriptionMakerModal() { showModal('prescriptionMakerModal'); }
     function closePrescriptionMakerModal() { hideModal('prescriptionMakerModal'); }
     function generatePrescriptionDownload() {
@@ -3346,7 +3320,7 @@ function startVoice() {
     function openInfoModal() { showModal('infoModal'); }
     function closeInfoModal() { hideModal('infoModal'); }
 
-    // Pitch to Text (Speech Recognition Safe for iOS)
+    // Pitch to Text
     let recognition = null;
     function openPitchToTextModal() { showModal('pitchToTextModal'); }
     function closePitchToTextModal() { hideModal('pitchToTextModal'); stopSpeechRecognition(); }
@@ -3897,507 +3871,479 @@ function startVoice() {
     function showTermsModal() { showModal('infoModal'); document.getElementById('infoModalTitle').textContent = 'Terms & Conditions'; document.getElementById('infoModalContent').textContent = 'Provided as is for informational purposes.'; }
     function showDisclaimerModal() { showModal('infoModal'); document.getElementById('infoModalTitle').textContent = 'Disclaimer'; document.getElementById('infoModalContent').textContent = 'Calculators provide estimates for general guidance only.'; }
   </script>
-<!-- Voice Assistant Button -->
-<div style="display: inline-flex; align-items: center; gap: 8px; margin: 10px 0;">
-  <button type="button" onclick="startVoice()" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-    🎙️ <span>Voice Command</span>
-  </button>
-  <span id="voice-status" style="font-size: 13px; color: #4b5563;">Click to speak...</span>
-</div>
-<script>
-// Text to Speech Function
-function speakResponse(text) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
-    window.speechSynthesis.speak(utterance);
-  }
-}
 
-// Voice Recognition Setup
-function startVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const statusEl = document.getElementById("voice-status");
-
-  if (!SpeechRecognition) {
-    alert("Speech Recognition is not supported in this browser. Please use Google Chrome.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'en-US';
-  recognition.interimResults = false;
-
-  if (statusEl) statusEl.innerText = "Listening...";
-
-  recognition.onresult = function(event) {
-    const cmd = event.results[0][0].transcript.toLowerCase();
-    if (statusEl) statusEl.innerText = 'Heard: "' + cmd + '"';
-    executeVoiceCommand(cmd);
-  };
-
-  recognition.onerror = function() {
-    if (statusEl) statusEl.innerText = "Error or no speech detected.";
-  };
-
-  recognition.onend = function() {
-    setTimeout(() => {
-      if (statusEl) statusEl.innerText = "Click to speak...";
-    }, 3000);
-  };
-
-  recognition.start();
-}
-
-// Command Execution & Voice Response
-function executeVoiceCommand(cmd) {
-  cmd = cmd.toLowerCase().trim();
-
-  // PDF Tools
-  if (cmd.includes("merge")) {
-    speakResponse("Opening Merge PDF");
-    if (typeof launchTool === "function") launchTool("mergePdf");
-  } 
-  else if (cmd.includes("pdf to word") || cmd.includes("word")) {
-    speakResponse("Opening PDF to Word");
-    if (typeof launchTool === "function") launchTool("pdfToWord");
-  }
-  else if (cmd.includes("pdf to jpg") || cmd.includes("jpg")) {
-    speakResponse("Opening PDF to JPG");
-    if (typeof launchTool === "function") launchTool("pdfToJpg");
-  }
-  // Image & Photo Tools
-  else if (cmd.includes("resize") || cmd.includes("kb") || cmd.includes("photo")) {
-    speakResponse("Opening Image Resizer");
-    if (typeof launchTool === "function") launchTool("kbResizer");
-  } 
-  else if (cmd.includes("signature") || cmd.includes("sign")) {
-    speakResponse("Opening Signature Pad");
-    if (typeof launchTool === "function") launchTool("signPad");
-  }
-  else if (cmd.includes("passport")) {
-    speakResponse("Opening Passport Photo Tool");
-    if (typeof launchTool === "function") launchTool("passportPhoto");
-  }
-  else if (cmd.includes("qr")) {
-    speakResponse("Opening QR Code Generator");
-    if (typeof launchTool === "function") launchTool("qrGen");
-  }
-  // Modals & Popups
-  else if (cmd.includes("notepad") || cmd.includes("note")) {
-    speakResponse("Opening Notepad");
-    if (typeof openNotepadModal === "function") openNotepadModal();
-  }
-  else if (cmd.includes("calculator") || cmd.includes("calc")) {
-    speakResponse("Opening Calculator");
-    if (typeof openScientificCalcModal === "function") openScientificCalcModal();
-  }
-  else if (cmd.includes("translate") || cmd.includes("translator")) {
-    speakResponse("Opening Translator");
-    if (typeof openDocTranslatorModal === "function") openDocTranslatorModal();
-  }
-  else {
-    const searchInput = document.getElementById("toolSearchInput");
-    if (searchInput) {
-      searchInput.value = cmd;
-      if (typeof filterToolsBySearch === "function") filterToolsBySearch();
-    }
-  }
-}
-</script>
-<script type="module" src="js/user-prefs.js"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js')
-        .then(() => console.log('Service Worker registered.'))
-        .catch((err) => console.log('Service Worker registration failed:', err));
-    });
-  }
-</script>
-  <script>
-let deferredPrompt;
-const installBtn = document.getElementById('pwaInstallBtn');
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  // Prevent the default mini-infobar from appearing on mobile
-  e.preventDefault();
-  deferredPrompt = e;
-  // Show the custom install button
-  if (installBtn) {
-    installBtn.style.display = 'inline-flex';
-  }
-});
-  if (installBtn) {
-  installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log(`User response to install prompt: ${outcome}`);
-    deferredPrompt = null;
-    installBtn.style.display = 'none';
-  });
-}
-
-window.addEventListener('appinstalled', () => {
-  console.log('PWA installed successfully');
-  if (installBtn) installBtn.style.display = 'none';
-});
-const banner = document.getElementById('networkStatusBanner');
-
-function updateOnlineStatus() {
-  if (!navigator.onLine) {
-    banner.textContent = "⚡ You are offline. Client-side tools are fully operational!";
-    banner.style.background = "#f59e0b";
-    banner.style.color = "#000000";
-    banner.style.display = "block";
-  } else {
-    if (banner.style.display === "block") {
-      banner.textContent = "✓ Back online!";
-      banner.style.background = "#10b981";
-      banner.style.color = "#ffffff";
-      setTimeout(() => {
-        banner.style.display = "none";
-      }, 2500);
-    }
-  }
-}
-
-window.addEventListener('online', updateOnlineStatus);
-window.addEventListener('offline', updateOnlineStatus);
-  // Function to record a used tool into localStorage
-function recordRecentTool(toolName, modalId) {
-  let recents = JSON.parse(localStorage.getItem('docucraft_recents')) || [];
-  // Remove existing entry to avoid duplicates
-  recents = recents.filter(item => item.name !== toolName);
-  // Add new tool to the front
-  recents.unshift({ name: toolName, id: modalId, timestamp: Date.now() });
-  // Keep up to 5 items
-  if (recents.length > 5) recents.pop();
-  localStorage.setItem('docucraft_recents', JSON.stringify(recents));
-  renderRecentTools();
-}
-
-// Function to render recent items into the grid
-function renderRecentTools() {
-  const container = document.getElementById('recentToolsGrid');
-  if (!container) return;
-
-  const recents = JSON.parse(localStorage.getItem('docucraft_recents')) || [];
-  if (recents.length === 0) {
-    container.innerHTML = '<p style="color: #64748b; font-size: 13px;">No recent tools used yet.</p>';
-    return;
-  }
-
-  container.innerHTML = recents.map(tool => `
-    <button class="quick-pin-pill" onclick="document.getElementById('${tool.id}')?.click()" style="cursor: pointer;">
-      <i class="fa-solid fa-clock-rotate-left"></i> ${tool.name}
+  <!-- Voice Assistant Button -->
+  <div style="display: inline-flex; align-items: center; gap: 8px; margin: 10px 0;">
+    <button type="button" onclick="startVoice()" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+      🎙️ <span>Voice Command</span>
     </button>
-  `).join('');
-}
-
-// Render on page load
-document.addEventListener('DOMContentLoaded', renderRecentTools);
-    </script>
-  <script>
-function shareWebsite() {
-  const shareData = {
-    title: 'DocuCraft AI',
-    text: 'Check out DocuCraft AI - All-in-one free browser-based tools!',
-    url: window.location.href
-  };
-
-  // Check if browser supports mobile native sharing
-  if (navigator.share) {
-    navigator.share(shareData).catch((err) => console.log('Share canceled:', err));
-  } else {
-    // Fallback for desktop: copy link to clipboard
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      alert('Link copied to clipboard!');
-    }).catch(() => {
-      alert('Failed to copy link.');
-    });
-  }
-}
-  </script>
-  <!-- Draggable Floating Share Button -->
-<button id="floatingShareBtn" title="Share DocuCraft AI" style="
-  position: fixed;
-  bottom: 25px;
-  right: 25px;
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
-  color: #ffffff;
-  border: none;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
-  cursor: grab;
-  z-index: 99999;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
-">
-  <i class="fa-solid fa-share-nodes" style="font-size: 20px; pointer-events: none;"></i>
-</button>
-
- <script>
-(function() {
-  const btn = document.getElementById('floatingShareBtn');
-  let isDragging = false;
-  let hasMoved = false;
-  let startX, startY, initialLeft, initialTop;
-
-  // Pointer Down (Handles both Mouse and Touch inputs)
-  btn.addEventListener('pointerdown', (e) => {
-    isDragging = true;
-    hasMoved = false;
-    startX = e.clientX;
-    startY = e.clientY;
-
-    const rect = btn.getBoundingClientRect();
-    initialLeft = rect.left;
-    initialTop = rect.top;
-
-    // Convert fixed bottom/right positioning to absolute top/left coordinates
-    btn.style.bottom = 'auto';
-    btn.style.right = 'auto';
-    btn.style.left = `${initialLeft}px`;
-    btn.style.top = `${initialTop}px`;
-    btn.style.cursor = 'grabbing';
-    btn.setPointerCapture(e.pointerId);
-  });
-
-  // Pointer Move (Dragging)
-  btn.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
-
-    const deltaX = e.clientX - startX;
-    const deltaY = e.clientY - startY;
-
-    // Consider it a drag if moved more than 5 pixels
-    if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) {
-      hasMoved = true;
-    }
-
-    let newLeft = initialLeft + deltaX;
-    let newTop = initialTop + deltaY;
-
-    // Prevent dragging outside viewport boundaries
-    const btnWidth = btn.offsetWidth;
-    const btnHeight = btn.offsetHeight;
-    const maxLeft = window.innerWidth - btnWidth - 10;
-    const maxTop = window.innerHeight - btnHeight - 10;
-
-    newLeft = Math.max(10, Math.min(newLeft, maxLeft));
-    newTop = Math.max(10, Math.min(newTop, maxTop));
-
-    btn.style.left = `${newLeft}px`;
-    btn.style.top = `${newTop}px`;
-  });
-
-  // Pointer Up (Release)
-  btn.addEventListener('pointerup', (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-    btn.style.cursor = 'grab';
-    btn.releasePointerCapture(e.pointerId);
-
-    // Trigger share action only on a clean tap/click, not when dragged
-    if (!hasMoved) {
-      if (typeof shareWebsite === 'function') {
-        shareWebsite();
-      } else {
-        defaultShareFallback();
-      }
-    }
-  });
-
-  // Fallback share functionality using Web Share API or Clipboard Copy
-  function defaultShareFallback() {
-    if (navigator.share) {
-      navigator.share({
-        title: document.title || 'DocuCraft AI',
-        text: 'Check out DocuCraft AI - Smart Online Tools!',
-        url: window.location.href
-      }).catch((err) => console.log('Share dismissed', err));
-    } else {
-      // Copy URL to clipboard if Web Share API is unsupported
-      navigator.clipboard.writeText(window.location.href).then(() => {
-        alert('Link copied to clipboard!');
-      });
-    }
-  }
-
-  // Adjust button position if viewport resizes or orientation changes
-  window.addEventListener('resize', () => {
-    const rect = btn.getBoundingClientRect();
-    const maxLeft = window.innerWidth - btn.offsetWidth - 10;
-    const maxTop = window.innerHeight - btn.offsetHeight - 10;
-
-    if (rect.left > maxLeft) btn.style.left = `${Math.max(10, maxLeft)}px`;
-    if (rect.top > maxTop) btn.style.top = `${Math.max(10, maxTop)}px`;
-  });
-})();
-</script>
- <div id="commentModal" class="comment-modal" onclick="closeComments()">
-  <div class="comment-box" onclick="event.stopPropagation()">
-    <div class="comment-header">
-      <h4 id="modalToolTitle" style="margin:0; font-size:16px;">Comments</h4>
-      <button class="close-modal" onclick="closeComments()">✖</button>
-    </div>
-    <div id="commentList" class="comment-list"></div>
-    <div class="comment-form">
-      <input type="text" id="commentUserName" placeholder="Enter your name...">
-      <textarea id="commentUserText" rows="2" placeholder="Write your comment..."></textarea>
-      <button onclick="submitComment()">Post Comment</button>
-    </div>
+    <span id="voice-status" style="font-size: 13px; color: #4b5563;">Click to speak...</span>
   </div>
-</div>
- <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import { getDatabase, ref, onValue, runTransaction, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyASj1fL-VlO4yUa4_MYlpS7ywpY2Mc",
-    authDomain: "project-d3147f68-9873-4316-88f.firebaseapp.com",
-    databaseURL: "https://project-d3147f68-9873-4316-88f-default-rtdb.firebaseio.com",
-    projectId: "project-d3147f68-9873-4316-88f",
-    storageBucket: "project-d3147f68-9873-4316-88f.firebasestorage.app",
-    messagingSenderId: "878790993922",
-    appId: "1:878790993922:web:37da176d56f9585809ff69",
-    measurementId: "G-8Q9DN1J627"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  let currentActiveTool = '';
-
-  // Finds all existing tool cards on your page after it loads
-  window.addEventListener('DOMContentLoaded', () => {
-    const existingCards = document.querySelectorAll('.tool-card');
-
-    existingCards.forEach((card, index) => {
-      // Generates a unique ID from the card's title
-      const titleEl = card.querySelector('h3, h4, .tool-title, strong');
-      const toolName = titleEl ? titleEl.innerText.trim() : `Tool ${index + 1}`;
-      const toolId = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-      // Adds the like and comment buttons at the bottom of each card
-      const actionBar = document.createElement('div');
-      actionBar.className = 'tool-actions';
-      actionBar.style.cssText = 'display:flex; justify-content:flex-end; gap:12px; margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);';
-
-      actionBar.innerHTML = `
-        <button class="action-btn like-btn" data-tool="${toolId}" onclick="event.preventDefault(); event.stopPropagation(); toggleLike('${toolId}', this)">
-          ❤️ <span class="like-count">0</span>
-        </button>
-        <button class="action-btn" data-tool-id="${toolId}" data-tool-name="${escapeHTML(toolName)}" onclick="event.preventDefault(); event.stopPropagation(); openComments(this.dataset.toolId, this.dataset.toolName)">
-          💬 <span class="comment-count">0</span>
-        </button>
-      `;
-
-      card.appendChild(actionBar);
-
-      // Syncs live like and comment counts from Firebase
-      const likeBtn = actionBar.querySelector('.like-btn');
-      const likeCountEl = actionBar.querySelector('.like-count');
-      const commentCountEl = actionBar.querySelector('.comment-count');
-
-      onValue(ref(db, `tools/${toolId}/likes`), (snapshot) => {
-        likeCountEl.innerText = formatNumber(snapshot.val() || 0);
-      });
-
-      onValue(ref(db, `tools/${toolId}/comments`), (snapshot) => {
-        const count = snapshot.exists() ? Object.keys(snapshot.val()).length : 0;
-        commentCountEl.innerText = formatNumber(count);
-      });
-
-      if (localStorage.getItem(`liked_${toolId}`)) {
-        likeBtn.classList.add('liked');
-      }
-    });
-  });
-
-  function formatNumber(num) {
-    return num >= 1000 ? (num / 1000).toFixed(1) + 'k' : num;
+  <script>
+  function speakResponse(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
   }
 
-  window.toggleLike = function(toolId, btnElement) {
-    const isLiked = localStorage.getItem(`liked_${toolId}`);
-    const likeRef = ref(db, `tools/${toolId}/likes`);
+  function startVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const statusEl = document.getElementById("voice-status");
 
-    runTransaction(likeRef, (currentLikes) => {
-      return isLiked ? Math.max(0, (currentLikes || 1) - 1) : (currentLikes || 0) + 1;
-    }).then(() => {
-      if (isLiked) {
-        localStorage.removeItem(`liked_${toolId}`);
-        btnElement.classList.remove('liked');
-      } else {
-        localStorage.setItem(`liked_${toolId}`, 'true');
-        btnElement.classList.add('liked');
-      }
-    });
-  };
-
-  window.openComments = function(toolId, toolName) {
-    currentActiveTool = toolId;
-    document.getElementById('modalToolTitle').innerText = `${toolName} - Comments`;
-    document.getElementById('commentModal').style.display = 'flex';
-    const listEl = document.getElementById('commentList');
-    listEl.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Loading comments...</p>';
-
-    onValue(ref(db, `tools/${toolId}/comments`), (snapshot) => {
-      listEl.innerHTML = '';
-      if (!snapshot.exists()) {
-        listEl.innerHTML = '<p style="color:#94a3b8; font-size:13px;">No comments yet. Be the first to comment!</p>';
-        return;
-      }
-      snapshot.forEach((child) => {
-        const data = child.val();
-        const div = document.createElement('div');
-        div.className = 'single-comment';
-        div.innerHTML = `<strong>${escapeHTML(data.name)}</strong><span>${escapeHTML(data.text)}</span>`;
-        listEl.appendChild(div);
-      });
-    });
-  };
-
-  window.closeComments = function() {
-    document.getElementById('commentModal').style.display = 'none';
-  };
-
-  window.submitComment = function() {
-    const nameInput = document.getElementById('commentUserName');
-    const textInput = document.getElementById('commentUserText');
-    const name = nameInput.value.trim();
-    const text = textInput.value.trim();
-
-    if (!name || !text) {
-      alert("Please enter your name and comment.");
+    if (!SpeechRecognition) {
+      alert("Speech Recognition is not supported in this browser. Please use Google Chrome.");
       return;
     }
 
-    push(ref(db, `tools/${currentActiveTool}/comments`), {
-      name: name,
-      text: text,
-      timestamp: serverTimestamp()
-    }).then(() => {
-      textInput.value = '';
-    });
-  };
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
 
-  function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, tag => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-    }[tag]));
+    if (statusEl) statusEl.innerText = "Listening...";
+
+    recognition.onresult = function(event) {
+      const cmd = event.results[0][0].transcript.toLowerCase();
+      if (statusEl) statusEl.innerText = 'Heard: "' + cmd + '"';
+      executeVoiceCommand(cmd);
+    };
+
+    recognition.onerror = function() {
+      if (statusEl) statusEl.innerText = "Error or no speech detected.";
+    };
+
+    recognition.onend = function() {
+      setTimeout(() => {
+        if (statusEl) statusEl.innerText = "Click to speak...";
+      }, 3000);
+    };
+
+    recognition.start();
   }
-</script>
-  </body>
+
+  function executeVoiceCommand(cmd) {
+    cmd = cmd.toLowerCase().trim();
+
+    if (cmd.includes("merge")) {
+      speakResponse("Opening Merge PDF");
+      if (typeof launchTool === "function") launchTool("mergePdf");
+    } 
+    else if (cmd.includes("compiler") || cmd.includes("html") || cmd.includes("code")) {
+      speakResponse("Opening HTML CSS JavaScript Compiler");
+      if (typeof openCodeCompilerModal === "function") openCodeCompilerModal();
+    }
+    else if (cmd.includes("pdf to jpg") || cmd.includes("jpg")) {
+      speakResponse("Opening PDF to JPG");
+      if (typeof launchTool === "function") launchTool("pdfToJpg");
+    }
+    else if (cmd.includes("resize") || cmd.includes("kb") || cmd.includes("photo")) {
+      speakResponse("Opening Image Resizer");
+      if (typeof launchTool === "function") launchTool("kbResizer");
+    } 
+    else if (cmd.includes("signature") || cmd.includes("sign")) {
+      speakResponse("Opening Signature Pad");
+      if (typeof launchTool === "function") launchTool("signPad");
+    }
+    else if (cmd.includes("passport")) {
+      speakResponse("Opening Passport Photo Tool");
+      if (typeof launchTool === "function") launchTool("passportPhoto");
+    }
+    else if (cmd.includes("qr")) {
+      speakResponse("Opening QR Code Generator");
+      if (typeof launchTool === "function") launchTool("qrGen");
+    }
+    else if (cmd.includes("notepad") || cmd.includes("note")) {
+      speakResponse("Opening Notepad");
+      if (typeof openNotepadModal === "function") openNotepadModal();
+    }
+    else if (cmd.includes("calculator") || cmd.includes("calc")) {
+      speakResponse("Opening Calculator");
+      if (typeof openScientificCalcModal === "function") openScientificCalcModal();
+    }
+    else if (cmd.includes("translate") || cmd.includes("translator")) {
+      speakResponse("Opening Translator");
+      if (typeof openDocTranslatorModal === "function") openDocTranslatorModal();
+    }
+    else {
+      const searchInput = document.getElementById("toolSearchInput");
+      if (searchInput) {
+        searchInput.value = cmd;
+        if (typeof filterToolsBySearch === "function") filterToolsBySearch();
+      }
+    }
+  }
+  </script>
+
+  <script type="module" src="js/user-prefs.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(() => console.log('Service Worker registered.'))
+          .catch((err) => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
+  <script>
+  let deferredPrompt;
+  const installBtn = document.getElementById('pwaInstallBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) {
+      installBtn.style.display = 'inline-flex';
+    }
+  });
+  if (installBtn) {
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    if (installBtn) installBtn.style.display = 'none';
+  });
+  const banner = document.getElementById('networkStatusBanner');
+
+  function updateOnlineStatus() {
+    if (!banner) return;
+    if (!navigator.onLine) {
+      banner.textContent = "⚡ You are offline. Client-side tools are fully operational!";
+      banner.style.background = "#f59e0b";
+      banner.style.color = "#000000";
+      banner.style.display = "block";
+    } else {
+      if (banner.style.display === "block") {
+        banner.textContent = "✓ Back online!";
+        banner.style.background = "#10b981";
+        banner.style.color = "#ffffff";
+        setTimeout(() => {
+          banner.style.display = "none";
+        }, 2500);
+      }
+    }
+  }
+
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+
+  function recordRecentTool(toolName, modalId) {
+    let recents = JSON.parse(localStorage.getItem('docucraft_recents')) || [];
+    recents = recents.filter(item => item.name !== toolName);
+    recents.unshift({ name: toolName, id: modalId, timestamp: Date.now() });
+    if (recents.length > 5) recents.pop();
+    localStorage.setItem('docucraft_recents', JSON.stringify(recents));
+    renderRecentTools();
+  }
+
+  function renderRecentTools() {
+    const container = document.getElementById('recentToolsGrid');
+    if (!container) return;
+
+    const recents = JSON.parse(localStorage.getItem('docucraft_recents')) || [];
+    if (recents.length === 0) {
+      container.innerHTML = '<p style="color: #64748b; font-size: 13px;">No recent tools used yet.</p>';
+      return;
+    }
+
+    container.innerHTML = recents.map(tool => `
+      <button class="quick-pin-pill" onclick="document.getElementById('${tool.id}')?.click()" style="cursor: pointer;">
+        <i class="fa-solid fa-clock-rotate-left"></i> ${tool.name}
+      </button>
+    `).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', renderRecentTools);
+  </script>
+  <script>
+  function shareWebsite() {
+    const shareData = {
+      title: 'DocuCraft AI',
+      text: 'Check out DocuCraft AI - All-in-one free browser-based tools!',
+      url: window.location.href
+    };
+
+    if (navigator.share) {
+      navigator.share(shareData).catch((err) => console.log('Share canceled:', err));
+    } else {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert('Link copied to clipboard!');
+      }).catch(() => {
+        alert('Failed to copy link.');
+      });
+    }
+  }
+  </script>
+  <!-- Draggable Floating Share Button -->
+  <button id="floatingShareBtn" title="Share DocuCraft AI" style="
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    cursor: grab;
+    z-index: 99999;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  ">
+    <i class="fa-solid fa-share-nodes" style="font-size: 20px; pointer-events: none;"></i>
+  </button>
+
+  <script>
+  (function() {
+    const btn = document.getElementById('floatingShareBtn');
+    let isDragging = false;
+    let hasMoved = false;
+    let startX, startY, initialLeft, initialTop;
+
+    btn.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      hasMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      const rect = btn.getBoundingClientRect();
+      initialLeft = rect.left;
+      initialTop = rect.top;
+
+      btn.style.bottom = 'auto';
+      btn.style.right = 'auto';
+      btn.style.left = `${initialLeft}px`;
+      btn.style.top = `${initialTop}px`;
+      btn.style.cursor = 'grabbing';
+      btn.setPointerCapture(e.pointerId);
+    });
+
+    btn.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+
+      const deltaX = e.clientX - startX;
+      const deltaY = e.clientY - startY;
+
+      if (Math.abs(deltaX) > 5 || Math.abs(deltaY) > 5) {
+        hasMoved = true;
+      }
+
+      let newLeft = initialLeft + deltaX;
+      let newTop = initialTop + deltaY;
+
+      const btnWidth = btn.offsetWidth;
+      const btnHeight = btn.offsetHeight;
+      const maxLeft = window.innerWidth - btnWidth - 10;
+      const maxTop = window.innerHeight - btnHeight - 10;
+
+      newLeft = Math.max(10, Math.min(newLeft, maxLeft));
+      newTop = Math.max(10, Math.min(newTop, maxTop));
+
+      btn.style.left = `${newLeft}px`;
+      btn.style.top = `${newTop}px`;
+    });
+
+    btn.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
+      isDragging = false;
+      btn.style.cursor = 'grab';
+      btn.releasePointerCapture(e.pointerId);
+
+      if (!hasMoved) {
+        if (typeof shareWebsite === 'function') {
+          shareWebsite();
+        } else {
+          defaultShareFallback();
+        }
+      }
+    });
+
+    function defaultShareFallback() {
+      if (navigator.share) {
+        navigator.share({
+          title: document.title || 'DocuCraft AI',
+          text: 'Check out DocuCraft AI - Smart Online Tools!',
+          url: window.location.href
+        }).catch((err) => console.log('Share dismissed', err));
+      } else {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          alert('Link copied to clipboard!');
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      const rect = btn.getBoundingClientRect();
+      const maxLeft = window.innerWidth - btn.offsetWidth - 10;
+      const maxTop = window.innerHeight - btn.offsetHeight - 10;
+
+      if (rect.left > maxLeft) btn.style.left = `${Math.max(10, maxLeft)}px`;
+      if (rect.top > maxTop) btn.style.top = `${Math.max(10, maxTop)}px`;
+    });
+  })();
+  </script>
+  <div id="commentModal" class="comment-modal" onclick="closeComments()">
+    <div class="comment-box" onclick="event.stopPropagation()">
+      <div class="comment-header">
+        <h4 id="modalToolTitle" style="margin:0; font-size:16px;">Comments</h4>
+        <button class="close-modal" onclick="closeComments()">✖</button>
+      </div>
+      <div id="commentList" class="comment-list"></div>
+      <div class="comment-form">
+        <input type="text" id="commentUserName" placeholder="Enter your name...">
+        <textarea id="commentUserText" rows="2" placeholder="Write your comment..."></textarea>
+        <button onclick="submitComment()">Post Comment</button>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, onValue, runTransaction, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyASj1fL-VlO4yUa4_MYlpS7ywpY2Mc",
+      authDomain: "project-d3147f68-9873-4316-88f.firebaseapp.com",
+      databaseURL: "https://project-d3147f68-9873-4316-88f-default-rtdb.firebaseio.com",
+      projectId: "project-d3147f68-9873-4316-88f",
+      storageBucket: "project-d3147f68-9873-4316-88f.firebasestorage.app",
+      messagingSenderId: "878790993922",
+      appId: "1:878790993922:web:37da176d56f9585809ff69",
+      measurementId: "G-8Q9DN1J627"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    let currentActiveTool = '';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const existingCards = document.querySelectorAll('.tool-card');
+
+      existingCards.forEach((card, index) => {
+        const titleEl = card.querySelector('h3, h4, .tool-title, strong');
+        const toolName = titleEl ? titleEl.innerText.trim() : `Tool ${index + 1}`;
+        const toolId = toolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+        const actionBar = document.createElement('div');
+        actionBar.className = 'tool-actions';
+        actionBar.style.cssText = 'display:flex; justify-content:flex-end; gap:12px; margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.08);';
+
+        actionBar.innerHTML = `
+          <button class="action-btn like-btn" data-tool="${toolId}" onclick="event.preventDefault(); event.stopPropagation(); toggleLike('${toolId}', this)">
+            ❤️ <span class="like-count">0</span>
+          </button>
+          <button class="action-btn" data-tool-id="${toolId}" data-tool-name="${escapeHTML(toolName)}" onclick="event.preventDefault(); event.stopPropagation(); openComments(this.dataset.toolId, this.dataset.toolName)">
+            💬 <span class="comment-count">0</span>
+          </button>
+        `;
+
+        card.appendChild(actionBar);
+
+        const likeBtn = actionBar.querySelector('.like-btn');
+        const likeCountEl = actionBar.querySelector('.like-count');
+        const commentCountEl = actionBar.querySelector('.comment-count');
+
+        onValue(ref(db, `tools/${toolId}/likes`), (snapshot) => {
+          likeCountEl.innerText = formatNumber(snapshot.val() || 0);
+        });
+
+        onValue(ref(db, `tools/${toolId}/comments`), (snapshot) => {
+          const count = snapshot.exists() ? Object.keys(snapshot.val()).length : 0;
+          commentCountEl.innerText = formatNumber(count);
+        });
+
+        if (localStorage.getItem(`liked_${toolId}`)) {
+          likeBtn.classList.add('liked');
+        }
+      });
+    });
+
+    function formatNumber(num) {
+      return num >= 1000 ? (num / 1000).toFixed(1) + 'k' : num;
+    }
+
+    window.toggleLike = function(toolId, btnElement) {
+      const isLiked = localStorage.getItem(`liked_${toolId}`);
+      const likeRef = ref(db, `tools/${toolId}/likes`);
+
+      runTransaction(likeRef, (currentLikes) => {
+        return isLiked ? Math.max(0, (currentLikes || 1) - 1) : (currentLikes || 0) + 1;
+      }).then(() => {
+        if (isLiked) {
+          localStorage.removeItem(`liked_${toolId}`);
+          btnElement.classList.remove('liked');
+        } else {
+          localStorage.setItem(`liked_${toolId}`, 'true');
+          btnElement.classList.add('liked');
+        }
+      });
+    };
+
+    window.openComments = function(toolId, toolName) {
+      currentActiveTool = toolId;
+      document.getElementById('modalToolTitle').innerText = `${toolName} - Comments`;
+      document.getElementById('commentModal').style.display = 'flex';
+      const listEl = document.getElementById('commentList');
+      listEl.innerHTML = '<p style="color:#94a3b8; font-size:13px;">Loading comments...</p>';
+
+      onValue(ref(db, `tools/${toolId}/comments`), (snapshot) => {
+        listEl.innerHTML = '';
+        if (!snapshot.exists()) {
+          listEl.innerHTML = '<p style="color:#94a3b8; font-size:13px;">No comments yet. Be the first to comment!</p>';
+          return;
+        }
+        snapshot.forEach((child) => {
+          const data = child.val();
+          const div = document.createElement('div');
+          div.className = 'single-comment';
+          div.innerHTML = `<strong>${escapeHTML(data.name)}</strong><span>${escapeHTML(data.text)}</span>`;
+          listEl.appendChild(div);
+        });
+      });
+    };
+
+    window.closeComments = function() {
+      document.getElementById('commentModal').style.display = 'none';
+    };
+
+    window.submitComment = function() {
+      const nameInput = document.getElementById('commentUserName');
+      const textInput = document.getElementById('commentUserText');
+      const name = nameInput.value.trim();
+      const text = textInput.value.trim();
+
+      if (!name || !text) {
+        alert("Please enter your name and comment.");
+        return;
+      }
+
+      push(ref(db, `tools/${currentActiveTool}/comments`), {
+        name: name,
+        text: text,
+        timestamp: serverTimestamp()
+      }).then(() => {
+        textInput.value = '';
+      });
+    };
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+  </script>
+</body>
 </html>
