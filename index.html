@@ -67,7 +67,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js?v=3"></script>
   <link rel="stylesheet" href="style.css?v=3">
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  
   <style>
     header div[style*="gap"] button, 
     header div[style*="gap"] a {
@@ -408,7 +409,37 @@
 
     .pen-color-dot { width: 24px; height: 24px; border-radius: 50%; display: inline-block; cursor: pointer; border: 2px solid #ffffff; box-shadow: 0 0 0 1px #cbd5e1; margin-right: 8px; vertical-align: middle; transition: transform 0.1s, box-shadow 0.2s; }
   </style>
+/* Universal Result Copy & Screenshot Buttons */
+    .dc-result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.15);
+      justify-content: flex-end;
+    }
+    .dc-res-btn {
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .dc-res-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .dc-res-btn.snap-btn { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .dc-res-btn.snap-btn:hover { background: #1e293b; }
 
+    /* Compiler Fullscreen & Mini Buttons */
+    .editor-label-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .editor-mini-btn { padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; font-weight: 600; }
+    .preview-iframe-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 9999999 !important; border-radius: 0 !important; }
   <script>
     (function() {
       const ua = navigator.userAgent || navigator.vendor || window.opera;
@@ -622,13 +653,94 @@
         <span class="tool-meta">Open Calculator &rarr;</span>
       </div>
 
-      <!-- HTML, CSS & JavaScript Online Compiler Card (For Learning & Practice) -->
-      <div class="tool-card" data-cat="generator" onclick="openCodeCompilerModal()">
-        <div class="tool-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-code"></i></div>
-        <h3>HTML, CSS & JavaScript Online Compiler <span class="badge-new">NEW</span></h3>
-        <p>Write, run, and learn HTML, CSS, and JavaScript online with instant live preview and console logs.</p>
-        <span class="tool-meta">Start Coding &rarr;</span>
+     <!-- HTML, CSS & JavaScript Online Compiler / Live Runner Modal (Pro Version) -->
+  <div class="calc-modal" id="codeCompilerModal" onclick="if(event.target === this) closeCodeCompilerModal()">
+    <div class="calc-box" style="max-width: 980px; width: 96%;">
+      <button class="calc-close" onclick="closeCodeCompilerModal()">&times;</button>
+      <h3><i class="fa-solid fa-code" style="color: #7e22ce;"></i> HTML, CSS, JS & Python Online Compiler</h3>
+      
+      <!-- Templates & CDN Libraries -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:12px; font-weight:700; color:#475569;">Templates:</span>
+          <button type="button" onclick="loadCompilerExample('hello')" style="padding:4px 9px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">Basic Button</button>
+          <button type="button" onclick="loadCompilerExample('counter')" style="padding:4px 9px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">JS Counter</button>
+          <button type="button" onclick="loadCompilerExample('form')" style="padding:4px 9px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">Login Form</button>
+          <button type="button" onclick="loadCompilerExample('python')" style="padding:4px 9px; font-size:11.5px; font-weight:700; border-radius:6px; border:1px solid #9333ea; background:#f3e8ff; color:#6b21a8;"><i class="fa-brands fa-python"></i> Python</button>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:11.5px; font-weight:700; color:#475569;">+ CDN:</span>
+          <button type="button" onclick="injectCompilerLib('tailwind')" style="padding:3px 7px; font-size:11px; border-radius:5px; border:1px solid #bae6fd; background:#e0f2fe; color:#0369a1; font-weight:600;">Tailwind</button>
+          <button type="button" onclick="injectCompilerLib('bootstrap')" style="padding:3px 7px; font-size:11px; border-radius:5px; border:1px solid #ddd6fe; background:#ede9fe; color:#5b21b6; font-weight:600;">Bootstrap 5</button>
+          <button type="button" onclick="injectCompilerLib('fontawesome')" style="padding:3px 7px; font-size:11px; border-radius:5px; border:1px solid #fecdd3; background:#ffe4e6; color:#be123c; font-weight:600;">Icons</button>
+          <button type="button" onclick="injectCompilerLib('jquery')" style="padding:3px 7px; font-size:11px; border-radius:5px; border:1px solid #fef08a; background:#fef9c3; color:#854d0e; font-weight:600;">jQuery</button>
+        </div>
       </div>
+
+      <div class="compiler-grid">
+        <div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <div class="editor-label-bar">
+              <label style="margin:0;">HTML:</label>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="editor-mini-btn" onclick="copyEditorBox('compilerHtml', this)">Copy</button>
+                <button type="button" class="editor-mini-btn" onclick="document.getElementById('compilerHtml').value=''">Clear</button>
+              </div>
+            </div>
+            <textarea id="compilerHtml" class="code-editor-area" rows="4"><div class="card">
+  <h2>Hello DocuCraft AI!</h2>
+  <p>Edit HTML, CSS, or JS and click Run Code.</p>
+  <button onclick="greet()">Click Me</button>
+</div></textarea>
+          </div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <div class="editor-label-bar">
+              <label style="margin:0;">CSS:</label>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="editor-mini-btn" onclick="copyEditorBox('compilerCss', this)">Copy</button>
+                <button type="button" class="editor-mini-btn" onclick="document.getElementById('compilerCss').value=''">Clear</button>
+              </div>
+            </div>
+            <textarea id="compilerCss" class="code-editor-area" rows="4">body { font-family: sans-serif; padding: 20px; background: #f8fafc; }
+.card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+button { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }</textarea>
+          </div>
+          <div class="calc-group" style="margin-bottom:8px;">
+            <div class="editor-label-bar">
+              <label style="margin:0;">JavaScript / Python:</label>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="editor-mini-btn" onclick="copyEditorBox('compilerJs', this)">Copy</button>
+                <button type="button" class="editor-mini-btn" onclick="document.getElementById('compilerJs').value=''">Clear</button>
+              </div>
+            </div>
+            <textarea id="compilerJs" class="code-editor-area" rows="4">function greet() {
+  console.log("Button clicked at " + new Date().toLocaleTimeString());
+  alert("Great job! Your JavaScript works.");
+}</textarea>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="calc-btn" onclick="runCompilerCode()" style="background:#7e22ce; margin-top:0;"><i class="fa-solid fa-play"></i> Run Code</button>
+            <button class="calc-btn" onclick="downloadCompilerHtml()" style="background:#0f172a; margin-top:0;"><i class="fa-solid fa-download"></i> Download .html</button>
+          </div>
+        </div>
+        <div>
+          <div class="editor-label-bar" style="margin-bottom:6px;">
+            <label style="font-size:13px; font-weight:600; color:#334155; margin:0;">Live Output Preview:</label>
+            <button type="button" class="editor-mini-btn" onclick="toggleCompilerFullscreen()"><i class="fa-solid fa-expand"></i> Fullscreen</button>
+          </div>
+          <div style="position:relative;">
+            <button type="button" id="compilerExitFsBtn" onclick="toggleCompilerFullscreen()" style="display:none; position:fixed; top:14px; right:18px; z-index:10000000; background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,0.3);">Exit Fullscreen &times;</button>
+            <iframe id="compilerPreviewFrame" class="preview-iframe-box" sandbox="allow-scripts allow-modals"></iframe>
+          </div>
+          <div class="editor-label-bar" style="margin:8px 0 4px;">
+            <label style="font-size:12px; font-weight:600; color:#334155; margin:0;">Console Output:</label>
+            <button type="button" class="editor-mini-btn" onclick="document.getElementById('compilerConsoleBox').textContent='Ready.'">Clear Log</button>
+          </div>
+          <pre id="compilerConsoleBox" style="background:#0f172a; color:#10b981; padding:8px 10px; border-radius:8px; font-size:12px; min-height:54px; max-height:95px; overflow-y:auto; margin:0; white-space:pre-wrap;">Ready.</pre>
+        </div>
+      </div>
+    </div>
+  </div>
 
       <div class="tool-card" data-cat="utility" onclick="openDocTranslatorModal()">
         <div class="tool-icon" style="background:#f3e8ff; color:#9333ea;"><i class="fa-solid fa-language"></i></div>
@@ -4344,6 +4456,146 @@ button { background: #2563eb; color: #fff; border: none; padding: 8px 16px; bord
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
       }[tag]));
     }
+  </script>
+  <script>
+    /* =========================================================
+       Upgraded Compiler & Universal Copy/Screenshot Functions
+       ========================================================= */
+    function copyEditorBox(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.value).then(() => {
+        const old = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => { btn.innerText = old; }, 1200);
+      });
+    }
+
+    function toggleCompilerFullscreen() {
+      const frame = document.getElementById('compilerPreviewFrame');
+      const exitBtn = document.getElementById('compilerExitFsBtn');
+      if (!frame) return;
+      const isFs = frame.classList.toggle('preview-iframe-fullscreen');
+      if (exitBtn) exitBtn.style.display = isFs ? 'block' : 'none';
+    }
+
+    function injectCompilerLib(lib) {
+      const h = document.getElementById('compilerHtml');
+      if (!h) return;
+      const snippets = {
+        tailwind: '<script src="https://cdn.tailwindcss.com"><\/script>\n',
+        bootstrap: '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n',
+        fontawesome: '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">\n',
+        jquery: '<script src="https://code.jquery.com/jquery-3.7.1.min.js"><\/script>\n'
+      };
+      if (snippets[lib] && !h.value.includes(snippets[lib].trim())) {
+        h.value = snippets[lib] + h.value;
+        runCompilerCode();
+      }
+    }
+
+    const _origLoadExample = window.loadCompilerExample;
+    window.loadCompilerExample = function(type) {
+      if (type === 'python') {
+        document.getElementById('compilerHtml').value = `<div class="py-card">\n  <h3>Python 3 Browser Runner</h3>\n  <pre id="pyOut">Loading Python engine...</pre>\n</div>`;
+        document.getElementById('compilerCss').value = `body{font-family:sans-serif;padding:20px;background:#f8fafc}\n.py-card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}\npre{background:#0f172a;color:#38bdf8;padding:12px;border-radius:8px}`;
+        document.getElementById('compilerJs').value = `# PYTHON_MODE\nimport math\n\nnums = [10, 20, 30, 40, 50]\nprint("Numbers:", nums)\nprint("Sum:", sum(nums))\nprint("Square root of 144:", math.sqrt(144))`;
+        runCompilerCode();
+      } else if (typeof _origLoadExample === 'function') {
+        _origLoadExample(type);
+      }
+    };
+
+    const _origRunCompiler = window.runCompilerCode;
+    window.runCompilerCode = function() {
+      const rawCode = document.getElementById('compilerJs').value;
+      if (rawCode.trim().startsWith('# PYTHON_MODE')) {
+        const html = document.getElementById('compilerHtml').value;
+        const css = `<style>${document.getElementById('compilerCss').value}</style>`;
+        const hook = `<script>
+          const _post = (t, a) => parent.postMessage({ source: 'dc-compiler', type: t, msg: a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ') }, '*');
+          console.log = (...a) => _post('LOG', a);
+          console.error = (...a) => _post('ERR', a);
+        <\/script>`;
+        document.getElementById('compilerConsoleBox').textContent = 'Initializing Python...\n';
+        const pyRunner = `<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"><\/script>
+          <script>
+            (async () => {
+              try {
+                let py = await loadPyodide({
+                  stdout: (m) => { console.log(m); const el = document.getElementById('pyOut'); if(el) el.textContent = (el.textContent.includes('Loading') ? '' : el.textContent + '\\n') + m; },
+                  stderr: (e) => console.error(e)
+                });
+                await py.runPythonAsync(${JSON.stringify(rawCode)});
+              } catch(e) { console.error(e.message); }
+            })();
+          <\/script>`;
+        document.getElementById('compilerPreviewFrame').srcdoc = hook + html + css + pyRunner;
+      } else if (typeof _origRunCompiler === 'function') {
+        _origRunCompiler();
+      }
+    };
+
+    /* Universal Copy & Screenshot Injector */
+    function copyUniversalResult(btn) {
+      const box = btn.closest('.calc-result, .translator-output-box, #wsCustomUI');
+      if (!box) return;
+      const clone = box.cloneNode(true);
+      const act = clone.querySelector('.dc-result-actions');
+      if (act) act.remove();
+      const text = clone.innerText.trim();
+      if (!text) return alert('No result to copy yet.');
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+        setTimeout(() => { btn.innerHTML = orig; }, 1500);
+      });
+    }
+
+    async function screenshotUniversalResult(btn) {
+      const box = btn.closest('.calc-result, .translator-output-box, .calc-box, .workspace-box');
+      if (!box) return;
+      const target = box.closest('.calc-box, .workspace-box') || box;
+      const bars = target.querySelectorAll('.dc-result-actions');
+      bars.forEach(b => b.style.display = 'none');
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      try {
+        if (typeof html2canvas === 'function') {
+          const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2, useCORS: true });
+          canvas.toBlob(blob => {
+            if (blob) triggerDownload(URL.createObjectURL(blob), `DocuCraft_Result_${Date.now()}.png`);
+          });
+        }
+      } finally {
+        bars.forEach(b => b.style.display = 'flex');
+        btn.innerHTML = orig;
+      }
+    }
+
+    function attachResultActionButtons(container) {
+      if (!container || container.querySelector('.dc-result-actions')) return;
+      const bar = document.createElement('div');
+      bar.className = 'dc-result-actions';
+      bar.innerHTML = `
+        <button type="button" class="dc-res-btn" onclick="copyUniversalResult(this)">
+          <i class="fa-regular fa-copy"></i> Copy Result
+        </button>
+        <button type="button" class="dc-res-btn snap-btn" onclick="screenshotUniversalResult(this)">
+          <i class="fa-solid fa-camera"></i> Screenshot
+        </button>
+      `;
+      container.appendChild(bar);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.calc-result, .translator-output-box').forEach(box => {
+        attachResultActionButtons(box);
+        new MutationObserver(() => {
+          if (!box.querySelector('.dc-result-actions')) attachResultActionButtons(box);
+        }).observe(box, { childList: true });
+      });
+    });
   </script>
 </body>
 </html>
