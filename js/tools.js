@@ -394,6 +394,16 @@ async function ensurePdfJsLoaded() {
   }
 }
 
+async function ensureSheetJsLoaded() {
+  if (window.XLSX) return window.XLSX;
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    return window.XLSX;
+  } catch {
+    return null;
+  }
+}
+
 async function ensureTesseractLoaded() {
   if (window.Tesseract) return window.Tesseract;
   try {
@@ -473,6 +483,16 @@ function launchTool(rawToolKey) {
       'pdftext': 'pdfToText', 'pdftotext': 'pdfToText'
     };
     if (keyMap[tk]) toolKey = keyMap[tk];
+
+    // Direct routing for Online Compiler & AI UI Generator
+    if (tk === 'coderunner' || tk === 'compiler' || tk === 'htmlcompiler') {
+      if (typeof openCodeCompilerModal === 'function') openCodeCompilerModal();
+      return;
+    }
+    if (tk === 'aiuigenerator' || tk === 'aiui') {
+      if (typeof openAiUiModal === 'function') openAiUiModal();
+      return;
+    }
   }
 
   if (typeof checkUserAccess === 'function' && !checkUserAccess(toolKey)) {
@@ -551,7 +571,7 @@ function launchTool(rawToolKey) {
     'jpgToPdf': 'JPG to PDF', 'pngToPdf': 'PNG to PDF', 'webpToPdf': 'WebP to PDF',
     'wordToPdf': 'Word to PDF', 'excelToPdf': 'Excel to PDF', 'pptToPdf': 'PowerPoint to PDF',
     'htmlToPdf': 'HTML to PDF', 'textToPdf': 'Text to PDF', 'zipToPdf': 'ZIP to PDF',
-    'pdfToWord': 'PDF to Word', 'pdfToExcel': 'PDF to Excel', 'pdfToPpt': 'PDF to PowerPoint',
+    'pdfToWord': 'PDF to Word (.doc)', 'pdfToExcel': 'PDF to Excel (.xlsx)', 'pdfToPpt': 'PDF to PowerPoint',
     'pdfToJpg': 'PDF to JPG', 'pdfToPng': 'PDF to PNG', 'pdfToText': 'PDF to Text',
     'editPdf': 'Edit PDF', 'repairPdf': 'Repair PDF', 'edit': 'Edit PDF', 'repair': 'Repair PDF', 'protect': 'Protect PDF'
   };
@@ -619,6 +639,7 @@ function launchTool(rawToolKey) {
             <select id="optPresetSize" class="form-control" style="flex: 2; padding:10px; border:1px solid #d1d5db; border-radius:8px;">
               <option value="5">5</option>
               <option value="10">10</option>
+              <option value="15">15</option>
               <option value="20">20</option>
               <option value="30">30</option>
               <option value="40">40</option>
@@ -883,6 +904,14 @@ function launchTool(rawToolKey) {
     setElementText(title, titleMap[toolKey]);
     setElementText(desc, 'Extract text contents from your PDF document into a text file.');
     setElementText(dropText, 'Tap or drop a PDF');
+  } else if (toolKey === 'pdfToWord') {
+    setElementText(title, titleMap[toolKey]);
+    setElementText(desc, 'Convert PDF pages into an editable Microsoft Word (.doc) file locally in your browser.');
+    setElementText(dropText, 'Tap or drop a PDF file');
+  } else if (toolKey === 'pdfToExcel') {
+    setElementText(title, titleMap[toolKey]);
+    setElementText(desc, 'Extract PDF text rows and tables into a clean Excel (.xlsx) spreadsheet.');
+    setElementText(dropText, 'Tap or drop a PDF file');
   } else {
     const safeToolName = typeof toolKey === 'string'
       ? toolKey.replace(/([A-Z])/g, ' $1').trim().replace(/^./, str => str.toUpperCase())
@@ -902,7 +931,7 @@ function updateResizerDropdowns() {
   sizeSelect.replaceChildren();
 
   if (unit === 'KB') {
-    const kbValues = [5, 10, 20, 30, 40, 50, 100, 200, 300, 400, 500];
+    const kbValues = [5, 10, 15, 20, 30, 40, 50, 100, 200, 300, 400, 500];
     kbValues.forEach(val => {
       const opt = document.createElement('option');
       opt.value = val;
@@ -1732,6 +1761,160 @@ function canvasToBlobFast(canvas, quality, mimeType = 'image/jpeg') {
   return new Promise(resolve => canvas.toBlob(resolve, mimeType, quality));
 }
 
+// Client-Side PDF to Word (.doc) Converter
+window.convertPdfFileToWord = async function (pdfFile) {
+  const pdfjs = await ensurePdfJsLoaded();
+  if (!pdfjs) throw new Error('PDF library failed to load.');
+
+  const arrayBuffer = await pdfFile.arrayBuffer();
+  const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+  let bodySections = '';
+
+  for (let p = 1; p <= pdfDoc.numPages; p++) {
+    setProgress(20 + Math.floor((p / pdfDoc.numPages) * 70), `Converting Page ${p} of ${pdfDoc.numPages} to Word...`);
+    await new Promise(r => setTimeout(r, 0));
+
+    const page = await pdfDoc.getPage(p);
+    const content = await page.getTextContent();
+    const linesMap = {};
+
+    content.items.forEach(item => {
+      const yKey = Math.round(item.transform[5] / 5) * 5;
+      if (!linesMap[yKey]) linesMap[yKey] = [];
+      linesMap[yKey].push({ x: item.transform[4], text: item.str });
+    });
+
+    const sortedYs = Object.keys(linesMap).map(Number).sort((a, b) => b - a);
+    let pageHtml = '<div>';
+    sortedYs.forEach(y => {
+      const lineStr = linesMap[y]
+        .sort((a, b) => a.x - b.x)
+        .map(obj => obj.text)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (lineStr) {
+        pageHtml += `<p style="font-family:Calibri,Arial,sans-serif;font-size:11pt;margin:4pt 0;">${escapeHtml(lineStr)}</p>`;
+      }
+    });
+    pageHtml += '</div>';
+    if (p < pdfDoc.numPages) {
+      pageHtml += `<br clear="all" style="page-break-before:always;" />`;
+    }
+    bodySections += pageHtml;
+  }
+
+  const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Converted Document</title></head><body>${bodySections}</body></html>`;
+  const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+  const outName = pdfFile.name.replace(/\.pdf$/i, '') + '_DocuCraft.doc';
+  downloadBlob(blob, outName, 'application/msword');
+  return { pages: pdfDoc.numPages, fileName: outName };
+};
+
+// Client-Side PDF to Excel (.xlsx) Converter
+window.convertPdfFileToExcel = async function (pdfFile) {
+  const pdfjs = await ensurePdfJsLoaded();
+  const XLSXLib = await ensureSheetJsLoaded();
+  if (!pdfjs || !XLSXLib) throw new Error('PDF or Excel library failed to load.');
+
+  const arrayBuffer = await pdfFile.arrayBuffer();
+  const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+  const wb = XLSXLib.utils.book_new();
+
+  for (let p = 1; p <= pdfDoc.numPages; p++) {
+    setProgress(20 + Math.floor((p / pdfDoc.numPages) * 70), `Extracting Sheet ${p} of ${pdfDoc.numPages}...`);
+    await new Promise(r => setTimeout(r, 0));
+
+    const page = await pdfDoc.getPage(p);
+    const content = await page.getTextContent();
+    const rowMap = {};
+
+    content.items.forEach(item => {
+      const txt = (item.str || '').trim();
+      if (!txt) return;
+      const yKey = Math.round(item.transform[5] / 6) * 6;
+      if (!rowMap[yKey]) rowMap[yKey] = [];
+      rowMap[yKey].push({ x: item.transform[4], text: txt });
+    });
+
+    const sortedYs = Object.keys(rowMap).map(Number).sort((a, b) => b - a);
+    const aoa = sortedYs.map(y =>
+      rowMap[y].sort((a, b) => a.x - b.x).map(cell => cell.text)
+    ).filter(row => row.length > 0);
+
+    const ws = XLSXLib.utils.aoa_to_sheet(aoa.length ? aoa : [['No selectable text found on this page']]);
+    XLSXLib.utils.book_append_sheet(wb, ws, `Page_${p}`);
+  }
+
+  const xlsxArray = XLSXLib.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([xlsxArray], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const outName = pdfFile.name.replace(/\.pdf$/i, '') + '_DocuCraft.xlsx';
+  downloadBlob(blob, outName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  return { pages: pdfDoc.numPages, fileName: outName };
+};
+
+// Size-Wise Quick Preset Launcher
+window.openSizePreset = function (toolKey, targetVal, unit) {
+  launchTool(toolKey);
+
+  setTimeout(() => {
+    const descEl = document.getElementById('wsDesc');
+    if (descEl) {
+      const badge = document.createElement('span');
+      badge.style.cssText = 'display:inline-block; margin-left:6px; padding:2px 8px; background:#dbeafe; color:#1d4ed8; border-radius:6px; font-weight:700;';
+      badge.textContent = `Preset: ${targetVal} ${unit}`;
+      descEl.appendChild(badge);
+    }
+
+    if (toolKey === 'kbResizer') {
+      const unitEl = document.getElementById('optTargetUnit');
+      const sizeEl = document.getElementById('optPresetSize');
+      const nameEl = document.getElementById('optCustomFileName');
+
+      if (unitEl && (unit === 'KB' || unit === 'MB')) {
+        unitEl.value = unit;
+        updateResizerDropdowns();
+      }
+      if (sizeEl) {
+        let matched = false;
+        for (let i = 0; i < sizeEl.options.length; i++) {
+          if (Number(sizeEl.options[i].value) === Number(targetVal)) {
+            sizeEl.selectedIndex = i;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          const opt = document.createElement('option');
+          opt.value = targetVal;
+          opt.textContent = `${targetVal} ${unit}`;
+          opt.selected = true;
+          sizeEl.appendChild(opt);
+        }
+      }
+      if (nameEl) nameEl.value = `Photo_${targetVal}${unit}`;
+    } else if (toolKey === 'compress') {
+      const qSlider = document.getElementById('optCompressQuality');
+      const qLabel = document.getElementById('qualityValue');
+      const nameEl = document.getElementById('optCompressFileName');
+      const qVal = Number(targetVal) <= 100 ? 25 : (Number(targetVal) <= 200 ? 40 : 60);
+      if (qSlider) qSlider.value = qVal;
+      if (qLabel) qLabel.textContent = qVal + '%';
+      if (nameEl) nameEl.value = `Compressed_Under_${targetVal}${unit}`;
+    } else if (toolKey === 'examResizer') {
+      const typeEl = document.getElementById('optExamType');
+      const nameEl = document.getElementById('optExamFileName');
+      if (typeEl) typeEl.value = Number(targetVal) <= 20 ? 'signature' : 'photo';
+      if (nameEl) nameEl.value = Number(targetVal) === 213 ? 'PAN_Card_Photo' : 'Exam_Photo';
+    } else if (toolKey === 'passportGrid') {
+      const copyEl = document.getElementById('optPassportCopies');
+      const typeEl = document.getElementById('optPassportType');
+      if (typeEl) typeEl.value = 'both';
+      if (copyEl) copyEl.value = '8';
+    }
+  }, 60);
+};
+
 async function executeToolAction() {
   const btn = document.getElementById('wsActionBtn');
   const originalText = btn ? btn.textContent : 'Process & Download';
@@ -1789,6 +1972,22 @@ async function executeToolAction() {
   await new Promise(r => setTimeout(r, 0));
 
   try {
+    if (activeTool === 'pdfToWord') {
+      const res = await window.convertPdfFileToWord(selectedFiles[0]);
+      setProgress(100, 'Done');
+      closeWorkspace();
+      showSuccessPopup(`Converted ${res.pages} page(s) to Word!`);
+      return;
+    }
+
+    if (activeTool === 'pdfToExcel') {
+      const res = await window.convertPdfFileToExcel(selectedFiles[0]);
+      setProgress(100, 'Done');
+      closeWorkspace();
+      showSuccessPopup(`Exported ${res.pages} sheet(s) to Excel!`);
+      return;
+    }
+
     if (activeTool === 'kbResizer') {
       const valInput = parseFloat(document.getElementById('optPresetSize')?.value) || 50;
       const unit = document.getElementById('optTargetUnit')?.value || 'KB';
@@ -2303,7 +2502,15 @@ async function executeToolAction() {
 
     } else if (activeTool === 'htmlToPdf') {
       setProgress(30, 'Reading HTML file...');
-      
+      const htmlText = await selectedFiles[0].text();
+      const jsPdfLib = await ensureJsPdfLoaded();
+      const { jsPDF } = jsPdfLib || window.jspdf;
+      const pdf = new jsPDF();
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = htmlText;
+      const plainText = tempDiv.textContent || tempDiv.innerText || '';
+      const splitText = pdf.splitTextToSize(plainText, 180);
+      pdf.text(splitText, 15, 15);
       downloadBlob(pdf.output('blob'), 'Converted_HTML.pdf', 'application/pdf');
       showSuccessPopup('HTML Converted to PDF Successfully!');
 
@@ -2419,8 +2626,8 @@ async function executeToolAction() {
       downloadBlob(blob, 'Extracted_Text.txt', 'text/plain');
       showSuccessPopup('Text Extracted Successfully!');
 
-    } else if (['wordToPdf', 'excelToPdf', 'pptToPdf', 'pdfToWord', 'pdfToExcel', 'pdfToPpt'].includes(activeTool)) {
-      alert('Note: Pure offline conversion for Word/Excel/PPT requires premium server-side APIs to maintain formatting. This feature is coming in the next update!');
+    } else if (['wordToPdf', 'excelToPdf', 'pptToPdf', 'pdfToPpt'].includes(activeTool)) {
+      alert('Note: Pure offline conversion for this specific Office format is coming in the next update!');
 
     } else if (activeTool === 'jpgToPdf' || activeTool === 'pngToPdf' || activeTool === 'webpToPdf') {
       const jsPdfLib = await ensureJsPdfLoaded();
