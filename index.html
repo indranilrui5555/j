@@ -334,29 +334,217 @@
       margin-top: 16px; padding: 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; font-size: 14px; color: #166534; line-height: 1.6; display: none;
     }
 
-    /* Online HTML/CSS/JS Compiler Styles */
-    .compiler-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+   /* Full-Screen OneCompiler Style IDE */
+    #codeCompilerModal {
+      padding: 0 !important;
+      background: #0f172a !important;
+    }
+    .ide-fullscreen-box {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .ide-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e293b;
+      padding: 8px 14px;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ide-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #38bdf8;
+    }
+    .ide-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ide-run-btn {
+      background: #e11d48;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ide-run-btn:hover { background: #be123c; }
+    .ide-dl-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ide-close-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .ide-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      height: calc(100vh - 50px);
+    }
+    .ide-editor-pane {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #334155;
+      background: #0f172a;
+    }
+    .ide-tabs-bar {
+      display: flex;
+      align-items: center;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      overflow-x: auto;
+      padding: 4px 8px 0 8px;
+      gap: 4px;
+      position: relative;
+    }
+    .ide-tab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ide-tab.active {
+      background: #020617;
+      color: #38bdf8;
+      border-top: 2px solid #38bdf8;
+    }
+    .ide-tab-close {
+      font-size: 11px;
+      color: #64748b;
+      margin-left: 4px;
+    }
+    .ide-tab-close:hover { color: #ef4444; }
+    .ide-add-file-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+    .ide-add-menu {
+      display: none;
+      position: fixed;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 100005;
+      overflow: hidden;
+      min-width: 150px;
+    }
+    .ide-add-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      color: #f8fafc;
+      padding: 9px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ide-add-menu button:hover { background: #334155; }
+    .ide-code-textarea {
+      flex: 1;
+      width: 100%;
+      background: #020617;
+      color: #e2e8f0;
+      border: none;
+      outline: none;
+      padding: 14px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: none;
+      box-sizing: border-box;
+    }
+    .ide-preview-pane {
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+    .ide-preview-header {
+      background: #f1f5f9;
+      color: #334155;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ide-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+    .ide-console {
+      height: 110px;
+      background: #0f172a;
+      color: #10b981;
+      font-family: monospace;
+      font-size: 12px;
+      padding: 8px 12px;
+      overflow-y: auto;
+      border-top: 2px solid #334155;
+      margin: 0;
     }
     @media (max-width: 768px) {
-      .compiler-grid { grid-template-columns: 1fr; }
-    }
-    .code-editor-area {
-      font-family: 'Courier New', Courier, monospace !important;
-      background: #0f172a !important;
-      color: #38bdf8 !important;
-      border: 1px solid #334155 !important;
-      font-size: 12.5px !important;
-      line-height: 1.5;
-    }
-    .preview-iframe-box {
-      width: 100%;
-      height: 360px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      background: #ffffff;
+      .ide-workspace { flex-direction: column; }
+      .ide-editor-pane, .ide-preview-pane { width: 100%; height: 50%; border-right: none; }
+      .ide-editor-pane { border-bottom: 2px solid #334155; }
+      .ide-console { height: 75px; }
     }
 
     .workspace-overlay {
@@ -622,13 +810,59 @@
         <span class="tool-meta">Open Calculator &rarr;</span>
       </div>
 
-      <!-- HTML, CSS & JavaScript Online Compiler Card (For Learning & Practice) -->
-      <div class="tool-card" data-cat="generator" onclick="openCodeCompilerModal()">
-        <div class="tool-icon" style="background:#f3e8ff; color:#7e22ce;"><i class="fa-solid fa-code"></i></div>
-        <h3>HTML, CSS & JavaScript Online Compiler <span class="badge-new">NEW</span></h3>
-        <p>Write, run, and learn HTML, CSS, and JavaScript online with instant live preview and console logs.</p>
-        <span class="tool-meta">Start Coding &rarr;</span>
+    <!-- Full-Screen OneCompiler Style IDE Modal -->
+  <div class="calc-modal" id="codeCompilerModal">
+    <div class="ide-fullscreen-box">
+      <!-- Top Bar -->
+      <div class="ide-topbar">
+        <div class="ide-brand">
+          <i class="fa-solid fa-code"></i> DocuCraft IDE
+          <select id="ideTemplateSelect" onchange="loadCompilerExample(this.value)" style="background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:4px 8px; font-size:12px; margin-left:8px;">
+            <option value="hello">Template: Hello World</option>
+            <option value="counter">Template: JS Counter App</option>
+            <option value="form">Template: Student Form</option>
+          </select>
+        </div>
+        <div class="ide-actions">
+          <button type="button" class="ide-run-btn" onclick="runCompilerCode()">
+            <i class="fa-solid fa-play"></i> Run
+          </button>
+          <button type="button" class="ide-dl-btn" onclick="downloadCompilerHtml()">
+            <i class="fa-solid fa-download"></i> Save .html
+          </button>
+          <button type="button" class="ide-close-btn" onclick="closeCodeCompilerModal()" title="Exit Fullscreen">&times;</button>
+        </div>
       </div>
+
+      <!-- Main Split Workspace -->
+      <div class="ide-workspace">
+        <!-- Left Side: File Tabs & Editor -->
+        <div class="ide-editor-pane">
+          <div class="ide-tabs-bar" id="ideTabsBar">
+            <!-- Dynamic File Tabs Render Here -->
+          </div>
+          <textarea id="ideCodeEditor" class="ide-code-textarea" spellcheck="false" oninput="saveActiveFileContent()"></textarea>
+        </div>
+
+        <!-- Right Side: Live Output & Console -->
+        <div class="ide-preview-pane">
+          <div class="ide-preview-header">
+            <span><i class="fa-solid fa-globe"></i> Live Output Preview</span>
+            <button type="button" onclick="document.getElementById('compilerConsoleBox').textContent=''" style="background:none; border:none; color:#64748b; font-size:11px; cursor:pointer;">Clear Console</button>
+          </div>
+          <iframe id="compilerPreviewFrame" class="ide-iframe" sandbox="allow-scripts allow-modals"></iframe>
+          <pre id="compilerConsoleBox" class="ide-console">Console Ready...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dropdown Menu for '+' Button -->
+    <div id="ideAddFileMenu" class="ide-add-menu">
+      <button type="button" onclick="createNewIdeFile('html')"><i class="fa-brands fa-html5" style="color:#f97316;"></i> New HTML File</button>
+      <button type="button" onclick="createNewIdeFile('css')"><i class="fa-brands fa-css3-alt" style="color:#38bdf8;"></i> New CSS File</button>
+      <button type="button" onclick="createNewIdeFile('js')"><i class="fa-brands fa-js" style="color:#facc15;"></i> New JS File</button>
+    </div>
+  </div>
 
       <div class="tool-card" data-cat="utility" onclick="openDocTranslatorModal()">
         <div class="tool-icon" style="background:#f3e8ff; color:#9333ea;"><i class="fa-solid fa-language"></i></div>
@@ -1096,11 +1330,161 @@
     </div>
   </main>
 
-  <!-- HTML, CSS & JavaScript Online Compiler / Live Runner Modal -->
-  <div class="calc-modal" id="codeCompilerModal" onclick="if(event.target === this) closeCodeCompilerModal()">
-    <div class="calc-box" style="max-width: 920px; width: 95%;">
-      <button class="calc-close" onclick="closeCodeCompilerModal()">&times;</button>
-      <h3><i class="fa-solid fa-code" style="color: #7e22ce;"></i> HTML, CSS & JavaScript Online Compiler</h3>
+ /* =========================================================
+       Full-Screen Multi-File IDE Compiler Logic
+       ========================================================= */
+    let ideFiles = [
+      {
+        name: 'index.html',
+        type: 'html',
+        content: `<!DOCTYPE html>\n<html>\n<head>\n  <title>DocuCraft Live</title>\n</head>\n<body>\n  <div class="card">\n    <h2>Hello World!</h2>\n    <p id="timeText">Click the button below to test JavaScript.</p>\n    <button onclick="greet()">Run JS</button>\n  </div>\n</body>\n</html>`
+      },
+      {
+        name: 'styles.css',
+        type: 'css',
+        content: `body {\n  font-family: 'Plus Jakarta Sans', sans-serif;\n  padding: 25px;\n  background: #f8fafc;\n}\n.card {\n  background: #ffffff;\n  padding: 20px;\n  border-radius: 12px;\n  box-shadow: 0 4px 12px rgba(0,0,0,0.08);\n}\nbutton {\n  background: #2563eb;\n  color: #fff;\n  border: none;\n  padding: 8px 16px;\n  border-radius: 6px;\n  cursor: pointer;\n}`
+      },
+      {
+        name: 'script.js',
+        type: 'js',
+        content: `function greet() {\n  const now = new Date().toLocaleTimeString();\n  document.getElementById('timeText').innerText = "Executed at: " + now;\n  console.log("Success! Ran at " + now);\n}`
+      }
+    ];
+    let activeIdeFileIndex = 0;
+
+    function openCodeCompilerModal() {
+      showModal('codeCompilerModal');
+      renderIdeTabs();
+      runCompilerCode();
+    }
+
+    function closeCodeCompilerModal() {
+      hideModal('codeCompilerModal');
+      document.getElementById('ideAddFileMenu').style.display = 'none';
+    }
+
+    function renderIdeTabs() {
+      const bar = document.getElementById('ideTabsBar');
+      const editor = document.getElementById('ideCodeEditor');
+      if (!bar || !editor) return;
+
+      bar.innerHTML = ideFiles.map((file, idx) => {
+        const icon = file.type === 'html' ? 'fa-html5" style="color:#f97316' : file.type === 'css' ? 'fa-css3-alt" style="color:#38bdf8' : 'fa-js" style="color:#facc15';
+        const closeBtn = idx > 2 ? `<span class="ide-tab-close" onclick="deleteIdeFile(event, ${idx})">&times;</span>` : '';
+        return `<div class="ide-tab ${idx === activeIdeFileIndex ? 'active' : ''}" onclick="switchIdeTab(${idx})">
+          <i class="fa-brands ${icon}"></i> ${file.name} ${closeBtn}
+        </div>`;
+      }).join('') + `<button type="button" class="ide-add-file-btn" onclick="toggleAddFileMenu(event)" title="Add New File">+</button>`;
+
+      editor.value = ideFiles[activeIdeFileIndex]?.content || '';
+    }
+
+    function switchIdeTab(index) {
+      saveActiveFileContent();
+      activeIdeFileIndex = index;
+      renderIdeTabs();
+    }
+
+    function saveActiveFileContent() {
+      const editor = document.getElementById('ideCodeEditor');
+      if (editor && ideFiles[activeIdeFileIndex]) {
+        ideFiles[activeIdeFileIndex].content = editor.value;
+      }
+    }
+
+    function toggleAddFileMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('ideAddFileMenu');
+      const rect = e.target.getBoundingClientRect();
+      menu.style.left = Math.min(rect.left, window.innerWidth - 165) + 'px';
+      menu.style.top = (rect.bottom + 4) + 'px';
+      menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    }
+
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('ideAddFileMenu');
+      if (menu) menu.style.display = 'none';
+    });
+
+    function createNewIdeFile(type) {
+      const defaultName = type === 'html' ? `page${ideFiles.length + 1}.html` : type === 'css' ? `style${ideFiles.length + 1}.css` : `app${ideFiles.length + 1}.js`;
+      const fileName = prompt(`Enter new ${type.toUpperCase()} file name:`, defaultName);
+      if (!fileName || !fileName.trim()) return;
+
+      const cleanName = fileName.trim().endsWith('.' + type) ? fileName.trim() : `${fileName.trim()}.${type}`;
+      ideFiles.push({
+        name: cleanName,
+        type: type,
+        content: type === 'html' ? `<!-- ${cleanName} -->\n<div>New HTML Page</div>` : type === 'css' ? `/* ${cleanName} */\n` : `// ${cleanName}\nconsole.log("${cleanName} loaded");`
+      });
+      activeIdeFileIndex = ideFiles.length - 1;
+      renderIdeTabs();
+    }
+
+    function deleteIdeFile(e, index) {
+      e.stopPropagation();
+      ideFiles.splice(index, 1);
+      if (activeIdeFileIndex >= ideFiles.length) activeIdeFileIndex = ideFiles.length - 1;
+      renderIdeTabs();
+      runCompilerCode();
+    }
+
+    function loadCompilerExample(type) {
+      if (type === 'counter') {
+        ideFiles[0].content = `<div class="box">\n  <h2>Count: <span id="num">0</span></h2>\n  <button onclick="change(1)">+ Increase</button>\n  <button onclick="change(-1)">- Decrease</button>\n</div>`;
+        ideFiles[1].content = `body{font-family:sans-serif;text-align:center;padding:30px}\n.box{background:#fff;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.1)}\nbutton{padding:8px 14px;margin:4px;border:none;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}`;
+        ideFiles[2].content = `let count = 0;\nfunction change(val) {\n  count += val;\n  document.getElementById('num').innerText = count;\n  console.log("Current count:", count);\n}`;
+      } else if (type === 'form') {
+        ideFiles[0].content = `<form onsubmit="checkForm(event)">\n  <h3>Student Login</h3>\n  <input id="user" placeholder="Enter Name" required>\n  <button type="submit">Submit</button>\n</form>`;
+        ideFiles[1].content = `body{font-family:sans-serif;padding:25px;background:#f1f5f9}\nform{background:#fff;padding:20px;border-radius:10px;max-width:260px}\ninput,button{width:100%;padding:8px;margin-top:8px;box-sizing:border-box}\nbutton{background:#16a34a;color:#fff;border:none;border-radius:6px}`;
+        ideFiles[2].content = `function checkForm(e) {\n  e.preventDefault();\n  const name = document.getElementById('user').value;\n  console.log("Submitted by:", name);\n  alert("Welcome, " + name + "!");\n}`;
+      } else {
+        ideFiles[0].content = `<!DOCTYPE html>\n<html>\n<head>\n  <title>DocuCraft Live</title>\n</head>\n<body>\n  <div class="card">\n    <h2>Hello World!</h2>\n    <p id="timeText">Click the button below to test JavaScript.</p>\n    <button onclick="greet()">Run JS</button>\n  </div>\n</body>\n</html>`;
+        ideFiles[1].content = `body { font-family: sans-serif; padding: 25px; background: #f8fafc; }\n.card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }\nbutton { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }`;
+        ideFiles[2].content = `function greet() {\n  const now = new Date().toLocaleTimeString();\n  document.getElementById('timeText').innerText = "Executed at: " + now;\n  console.log("Success! Ran at " + now);\n}`;
+      }
+      activeIdeFileIndex = 0;
+      renderIdeTabs();
+      runCompilerCode();
+    }
+
+    function runCompilerCode() {
+      saveActiveFileContent();
+      const activeFile = ideFiles[activeIdeFileIndex];
+      const allHtml = (activeFile && activeFile.type === 'html')
+        ? activeFile.content
+        : ideFiles.filter(f => f.type === 'html').map(f => f.content).join('\n');
+      const allCss = ideFiles.filter(f => f.type === 'css').map(f => f.content).join('\n');
+      const allJs = ideFiles.filter(f => f.type === 'js').map(f => f.content).join('\n');
+
+      const hook = `<script>
+        const _post = (t, a) => parent.postMessage({ source: 'dc-compiler', type: t, msg: a.map(x => typeof x === 'object' ? JSON.stringify(x) : String(x)).join(' ') }, '*');
+        console.log = (...a) => _post('LOG', a);
+        console.error = (...a) => _post('ERR', a);
+        window.onerror = (m) => _post('ERR', [m]);
+      <\/script>`;
+
+      document.getElementById('compilerConsoleBox').textContent = '';
+      document.getElementById('compilerPreviewFrame').srcdoc = `${hook}<style>${allCss}</style>${allHtml}<script>${allJs}<\/script>`;
+    }
+
+    function downloadCompilerHtml() {
+      saveActiveFileContent();
+      const allHtml = ideFiles.filter(f => f.type === 'html').map(f => f.content).join('\n');
+      const allCss = ideFiles.filter(f => f.type === 'css').map(f => f.content).join('\n');
+      const allJs = ideFiles.filter(f => f.type === 'js').map(f => f.content).join('\n');
+
+      const fullHtml = `<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n<style>\n${allCss}\n</style>\n</head>\n<body>\n${allHtml}\n<script>\n${allJs}\n<\/script>\n</body>\n</html>`;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      triggerDownload(URL.createObjectURL(blob), 'DocuCraft_Project.html');
+    }
+
+    window.addEventListener('message', e => {
+      if (e.data && e.data.source === 'dc-compiler') {
+        const box = document.getElementById('compilerConsoleBox');
+        if (box) box.textContent += `[${e.data.type}] ${e.data.msg}\n`;
+      }
+    });
       
       <!-- Practice Templates for Learners -->
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
